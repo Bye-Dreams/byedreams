@@ -100,6 +100,11 @@
         <div class="fm-shot fm-grass" data-shot="grass"><img alt="" decoding="async" data-src="assets/intro/grass.webp"></div>
         <div class="fm-shot fm-bridge" data-shot="bridge"><img alt="" decoding="async" data-src="assets/intro/bridge.webp"></div>
         <div class="fm-shot fm-waves" data-shot="waves"><img alt="" decoding="async" data-src="assets/intro/waves.webp"></div>
+        <div class="fm-mist m2"></div>
+        <div class="fm-mist m1"></div>
+        <div class="fm-motes"></div>
+        <div class="fm-grain"></div>
+        <div class="fm-breath"></div>
         <div class="fm-dark"></div>
       </div>
       <div class="ld-title">
@@ -181,11 +186,11 @@
     // first visit) shows the Notes still under the loader; 'world' = only a world's own address shows its still;
     // 'notes' = a world's address shows its still, the home cove's loader the Notes still.
     var LOADER_STILL = 'always';
-    // FILM (owner 2026-12-03, "This Way Home" brief Part I): a first visit to the home plays the intro film
-    // (js/ui/film.js) instead; it is never replayed (localStorage 'grotto:film'); ?intro=film forces it, ?intro=quick
-    // skips it. Deep links, reloads on a route and ?autostart keep the still.
-    var FILM = true, filmSeen = false;
-    try { filmSeen = !!(ls && ls.getItem('grotto:film')); } catch (e) { /* private mode */ }
+    // FILM (owner 2026-12-03, "This Way Home" brief Part I; then "when I refresh it goes back to old version of
+    // loading, fix"): every 3D page load plays the intro film (js/ui/film.js) instead of the still: the home from its
+    // first shot, a reload / deep link on a route (html[data-film="short"]) from the bridge. ?intro=quick or
+    // ?autostart keep the old still.
+    var FILM = true;
     var WORLD_STILLS = { notes: '#1f263d', contact: '#333b54', experience: '#263761' };   // the worlds with a still (v11 final: the loader stays black until it is in, no blurred placeholder)
     var navType = ''; try { var nav = performance.getEntriesByType('navigation')[0]; navType = (nav && nav.type) || ''; } catch (e) { /* older browser */ }
     var hm = /^#([a-z]+)(?:\/|$)/.exec(location.hash || '');
@@ -195,8 +200,10 @@
     if ((mode === 'sketch' || mode === 'quick') && hm) { restore = restore || 'section'; if (WORLD_STILLS.hasOwnProperty(hm[1])) stillWorld = restoreWorld = hm[1]; }
     else if ((mode === 'sketch' || mode === 'quick') && !restore && LOADER_STILL === 'notes') { stillWorld = 'notes'; mode = 'quick'; }
     if ((mode === 'sketch' || mode === 'quick') && LOADER_STILL === 'always') { stillWorld = 'notes'; mode = 'quick'; }
-    if (FILM && mode === 'quick' && !restore && !hm && q.get('intro') !== 'quick' && q.get('autostart') !== '1'
-        && (q.get('intro') === 'film' || !filmSeen)) { mode = 'film'; stillWorld = ''; }
+    if (FILM && mode === 'quick' && q.get('intro') !== 'quick' && q.get('autostart') !== '1') {
+      mode = 'film'; stillWorld = '';
+      if (restore) d.setAttribute('data-film', 'short');
+    }
     if ((cove === 'painted' || cove === 'classic') && mode !== 'list' && !isFinite(clk) && !NAMED[todName] && !isFinite(tod)) { phase = 'blue'; still = 'blue'; }   // v11b: the built painted cove is blue hour only; v11h: the classic cove too (the phone page is unchanged)
     if (restore) d.setAttribute('data-restore', 'hold');
     if (restore && restoreWorld) d.setAttribute('data-restore-world', restoreWorld);   // (the world being restored, whatever still shows)

@@ -113,7 +113,7 @@ export function createLoader({ env, layout }) {
   }
 
   function showPoster() {
-    if (!el || state === 'gone' || html.dataset.intro === 'quick') return;
+    if (!el || state === 'gone' || html.dataset.intro === 'quick' || html.dataset.intro === 'film') return;   // (the film plays on beneath)
     // the poster of the hour (v8: dawn / golden / blue)
     const p = html.dataset.phase;
     const phase = p === 'dawn' || p === 'golden' || p === 'blue' ? p : 'golden';
