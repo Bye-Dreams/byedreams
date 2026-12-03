@@ -1,0 +1,93 @@
+{
+ "source": "https://polyhaven.com (CC0 1.0)",
+ "textures": {
+  "cliff_side": {
+   "diff_2k": "assets/tex/cliff_side/diff_2k.jpg",
+   "diff_1k": "assets/tex/cliff_side/diff_1k.jpg",
+   "nor_2k": "assets/tex/cliff_side/nor_2k.jpg",
+   "nor_1k": "assets/tex/cliff_side/nor_1k.jpg",
+   "arm_2k": "assets/tex/cliff_side/arm_2k.jpg",
+   "arm_1k": "assets/tex/cliff_side/arm_1k.jpg"
+  },
+  "rock_face": {
+   "diff_2k": "assets/tex/rock_face/diff_2k.jpg",
+   "diff_1k": "assets/tex/rock_face/diff_1k.jpg",
+   "nor_2k": "assets/tex/rock_face/nor_2k.jpg",
+   "nor_1k": "assets/tex/rock_face/nor_1k.jpg",
+   "arm_2k": "assets/tex/rock_face/arm_2k.jpg",
+   "arm_1k": "assets/tex/rock_face/arm_1k.jpg"
+  },
+  "seaside_rock": {
+   "diff_2k": "assets/tex/seaside_rock/diff_2k.jpg",
+   "diff_1k": "assets/tex/seaside_rock/diff_1k.jpg",
+   "nor_2k": "assets/tex/seaside_rock/nor_2k.jpg",
+   "nor_1k": "assets/tex/seaside_rock/nor_1k.jpg",
+   "arm_2k": "assets/tex/seaside_rock/arm_2k.jpg",
+   "arm_1k": "assets/tex/seaside_rock/arm_1k.jpg"
+  },
+  "aerial_beach_01": {
+   "diff_2k": "assets/tex/aerial_beach_01/diff_2k.jpg",
+   "diff_1k": "assets/tex/aerial_beach_01/diff_1k.jpg",
+   "nor_2k": "assets/tex/aerial_beach_01/nor_2k.jpg",
+   "nor_1k": "assets/tex/aerial_beach_01/nor_1k.jpg",
+   "arm_2k": "assets/tex/aerial_beach_01/arm_2k.jpg",
+   "arm_1k": "assets/tex/aerial_beach_01/arm_1k.jpg"
+  },
+  "coast_sand_01": {
+   "diff_2k": "assets/tex/coast_sand_01/diff_2k.jpg",
+   "diff_1k": "assets/tex/coast_sand_01/diff_1k.jpg",
+   "nor_2k": "assets/tex/coast_sand_01/nor_2k.jpg",
+   "nor_1k": "assets/tex/coast_sand_01/nor_1k.jpg",
+   "arm_2k": "assets/tex/coast_sand_01/arm_2k.jpg",
+   "arm_1k": "assets/tex/coast_sand_01/arm_1k.jpg"
+  },
+  "damp_beach_sand": {
+   "diff_2k": "assets/tex/damp_beach_sand/diff_2k.jpg",
+   "diff_1k": "assets/tex/damp_beach_sand/diff_1k.jpg",
+   "nor_2k": "assets/tex/damp_beach_sand/nor_2k.jpg",
+   "nor_1k": "assets/tex/damp_beach_sand/nor_1k.jpg",
+   "arm_2k": "assets/tex/damp_beach_sand/arm_2k.jpg",
+   "arm_1k": "assets/tex/damp_beach_sand/arm_1k.jpg"
+  },
+  "palm_tree_bark": {
+   "diff_1k": "assets/tex/palm_tree_bark/diff_1k.jpg",
+   "nor_1k": "assets/tex/palm_tree_bark/nor_1k.jpg",
+   "arm_1k": "assets/tex/palm_tree_bark/arm_1k.jpg"
+  },
+  "thatch_roof_angled": {
+   "diff_2k": "assets/tex/thatch_roof_angled/diff_2k.jpg",
+   "diff_1k": "assets/tex/thatch_roof_angled/diff_1k.jpg",
+   "nor_2k": "assets/tex/thatch_roof_angled/nor_2k.jpg",
+   "nor_1k": "assets/tex/thatch_roof_angled/nor_1k.jpg",
+   "arm_2k": "assets/tex/thatch_roof_angled/arm_2k.jpg",
+   "arm_1k": "assets/tex/thatch_roof_angled/arm_1k.jpg"
+  },
+  "weathered_planks": {
+   "diff_2k": "assets/tex/weathered_planks/diff_2k.jpg",
+   "diff_1k": "assets/tex/weathered_planks/diff_1k.jpg",
+   "nor_2k": "assets/tex/weathered_planks/nor_2k.jpg",
+   "nor_1k": "assets/tex/weathered_planks/nor_1k.jpg",
+   "arm_2k": "assets/tex/weathered_planks/arm_2k.jpg",
+   "arm_1k": "assets/tex/weathered_planks/arm_1k.jpg"
+  },
+  "worn_planks": {
+   "diff_2k": "assets/tex/worn_planks/diff_2k.jpg",
+   "diff_1k": "assets/tex/worn_planks/diff_1k.jpg",
+   "nor_2k": "assets/tex/worn_planks/nor_2k.jpg",
+   "nor_1k": "assets/tex/worn_planks/nor_1k.jpg",
+   "arm_2k": "assets/tex/worn_planks/arm_2k.jpg",
+   "arm_1k": "assets/tex/worn_planks/arm_1k.jpg"
+  }
+ },
+ "models": {
+  "rock_face_01": "assets/models/rock_face_01.glb",
+  "rock_face_02": "assets/models/rock_face_02.glb",
+  "stone_fire_pit": "assets/models/stone_fire_pit/stone_fire_pit_1k.gltf",
+  "fern_02": "assets/models/fern_02.glb",
+  "shrub_03": "assets/models/shrub_03.glb",
+  "wooden_lantern_01": "assets/models/wooden_lantern_01/wooden_lantern_01_1k.gltf",
+  "Lantern_01": "assets/models/Lantern_01.glb",
+  "wooden_bucket_01": "assets/models/wooden_bucket_01/wooden_bucket_01_1k.gltf"
+ },
+ "note": "Models are now optimised GLBs; see assets/manifest.json for LODs, sizes and suggested use."
+}

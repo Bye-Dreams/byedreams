@@ -1,0 +1,759 @@
+{
+ "version": 2,
+ "generated": "2026-11-19",
+ "notes": [
+  "Paths are relative to the site root. Load with js/lib/assets.js loadGLTF(url) / loadTextureSet(name, res).",
+  "Models: single-file GLB, metres, +Y up, origin at the base centre (per node for multi-part sets: each node's mesh is base-centred and the node translation only lays the set out side by side).",
+  "Textures inside the GLBs: LOD0 1k, LOD1 512, LOD2 256. Base colour JPG (foliage: palettised RGBA PNG, alphaMode MASK, double sided); ARM JPG = occlusion (R) + roughness (G) + metalness (B), used as occlusionTexture and metallicRoughnessTexture; tangent-space normal JPG.",
+  "No TANGENT attribute: three r160 GLTFLoader builds the tangent frame from screen derivatives and flips material.normalScale.y; the normal maps of decimated LODs were re-baked from the source scans for exactly that frame. Do not add computed tangents; if you reuse a GLB material's normalMap on your own geometry keep normalScale.y = -1.",
+  "aoMap uses the uv channel (glTF TEXCOORD_0) in r160, no uv2 needed.",
+  "Instancing: take node.children / mesh.geometry + material; geometry is already base-centred.",
+  "Budget (Intel Arc iGPU): prefer LOD1 for anything further than ~25-60 m, LOD2 for distant silhouettes."
+ ],
+ "models": {
+  "boulder_01": {
+   "url": "assets/models/boulder_01.glb",
+   "lods": [
+    "assets/models/boulder_01.glb",
+    "assets/models/boulder_01_lod1.glb"
+   ],
+   "triangles": 12000,
+   "bboxMeters": [
+    1.276,
+    1.003,
+    1.828
+   ],
+   "suggestedUse": "Warm red-brown granite boulder. Beach and cave-floor dressing (campfire beach, cave-wall base, spire bases). Rotate freely, scale 0.4-3x, sink 5-15 cm into sand. LOD1 beyond ~25 m.",
+   "source": "https://polyhaven.com/a/boulder_01",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "license": "CC0",
+   "sourceTriangles": 66122,
+   "files": [
+    {
+     "url": "assets/models/boulder_01.glb",
+     "lod": 0,
+     "bytes": 1513176,
+     "triangles": 12000,
+     "textureSize": 1024
+    },
+    {
+     "url": "assets/models/boulder_01_lod1.glb",
+     "lod": 1,
+     "bytes": 496504,
+     "triangles": 4000,
+     "textureSize": 512
+    }
+   ],
+   "materials": [
+    {
+     "name": "boulder_01",
+     "alphaMode": "OPAQUE",
+     "doubleSided": false
+    }
+   ],
+   "node": "boulder_01",
+   "normalMapRebaked": [
+    "lod0",
+    "lod1"
+   ]
+  },
+  "coast_rocks_05": {
+   "url": "assets/models/coast_rocks_05.glb",
+   "lods": [
+    "assets/models/coast_rocks_05.glb",
+    "assets/models/coast_rocks_05_lod1.glb"
+   ],
+   "triangles": 25000,
+   "bboxMeters": [
+    4.039,
+    1.329,
+    3.748
+   ],
+   "suggestedUse": "Coastal rock lump with lichen and a little moss, 4.0 x 1.3 x 3.75 m, open underside (sink it 10-20 cm). Foreground rock lump near the camera / at the water's edge; pairs well with boulder_01.",
+   "source": "https://polyhaven.com/a/coast_rocks_05",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "license": "CC0",
+   "sourceTriangles": 771724,
+   "files": [
+    {
+     "url": "assets/models/coast_rocks_05.glb",
+     "lod": 0,
+     "bytes": 2225724,
+     "triangles": 25000,
+     "textureSize": 1024
+    },
+    {
+     "url": "assets/models/coast_rocks_05_lod1.glb",
+     "lod": 1,
+     "bytes": 747468,
+     "triangles": 8000,
+     "textureSize": 512
+    }
+   ],
+   "materials": [
+    {
+     "name": "coast_rocks_05",
+     "alphaMode": "OPAQUE",
+     "doubleSided": true
+    }
+   ],
+   "node": "coast_rocks_05",
+   "normalMapRebaked": [
+    "lod0",
+    "lod1"
+   ]
+  },
+  "calathea_orbifolia_01": {
+   "url": "assets/models/calathea_orbifolia_01.glb",
+   "lods": [
+    "assets/models/calathea_orbifolia_01.glb"
+   ],
+   "triangles": 16688,
+   "bboxMeters": [
+    2.492,
+    0.424,
+    1.194
+   ],
+   "suggestedUse": "Five calathea orbifolia plants (nodes a..e, 0.2-0.6 m, broad round striped leaves). Lush ground cover at the hut, palm bases and the side opening. Alpha-masked (MASK, double sided).",
+   "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+   "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+   ],
+   "license": "CC0",
+   "sourceTriangles": 16688,
+   "files": [
+    {
+     "url": "assets/models/calathea_orbifolia_01.glb",
+     "lod": 0,
+     "bytes": 924328,
+     "triangles": 16688,
+     "textureSize": 1024
+    }
+   ],
+   "materials": [
+    {
+     "name": "calathea_orbifolia_01",
+     "alphaMode": "MASK",
+     "doubleSided": true
+    }
+   ],
+   "parts": [
+    {
+     "name": "calathea_orbifolia_01_a",
+     "triangles": 5904,
+     "bboxMeters": [
+      0.601,
+      0.424,
+      0.526
+     ],
+     "offset": [
+      -0.945,
+      0.0,
+      -0.334
+     ]
+    },
+    {
+     "name": "calathea_orbifolia_01_b",
+     "triangles": 3446,
+     "bboxMeters": [
+      0.347,
+      0.303,
+      0.44
+     ],
+     "offset": [
+      0.043,
+      0.002,
+      -0.259
+     ]
+    },
+    {
+     "name": "calathea_orbifolia_01_c",
+     "triangles": 3542,
+     "bboxMeters": [
+      0.375,
+      0.284,
+      0.384
+     ],
+     "offset": [
+      1.058,
+      0.004,
+      -0.318
+     ]
+    },
+    {
+     "name": "calathea_orbifolia_01_d",
+     "triangles": 1802,
+     "bboxMeters": [
+      0.226,
+      0.13,
+      0.163
+     ],
+     "offset": [
+      -0.418,
+      0.005,
+      0.503
+     ]
+    },
+    {
+     "name": "calathea_orbifolia_01_e",
+     "triangles": 1994,
+     "bboxMeters": [
+      0.213,
+      0.152,
+      0.252
+     ],
+     "offset": [
+      0.545,
+      0.004,
+      0.471
+     ]
+    }
+   ],
+   "trianglesNote": "triangles = whole file; instance a single node (see parts[].triangles)"
+  },
+  "anthurium_botany_01": {
+   "url": "assets/models/anthurium_botany_01.glb",
+   "lods": [
+    "assets/models/anthurium_botany_01.glb"
+   ],
+   "triangles": 33576,
+   "bboxMeters": [
+    2.796,
+    0.5,
+    1.798
+   ],
+   "suggestedUse": "Six anthurium plants (nodes plant_a..plant_f, 0.3-0.9 m, big glossy tropical leaves). Lush greenery around the hut and the openings. Alpha-masked (MASK, double sided).",
+   "source": "https://polyhaven.com/a/anthurium_botany_01",
+   "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+   ],
+   "license": "CC0",
+   "sourceTriangles": 67152,
+   "files": [
+    {
+     "url": "assets/models/anthurium_botany_01.glb",
+     "lod": 0,
+     "bytes": 1398080,
+     "triangles": 33576,
+     "textureSize": 1024
+    }
+   ],
+   "materials": [
+    {
+     "name": "anthurium_botany_01",
+     "alphaMode": "MASK",
+     "doubleSided": true
+    }
+   ],
+   "parts": [
+    {
+     "name": "plant_a",
+     "triangles": 7904,
+     "bboxMeters": [
+      0.896,
+      0.5,
+      1.142
+     ],
+     "offset": [
+      -0.95,
+      0.0,
+      0.328
+     ]
+    },
+    {
+     "name": "plant_b",
+     "triangles": 7772,
+     "bboxMeters": [
+      0.757,
+      0.472,
+      0.572
+     ],
+     "offset": [
+      0.022,
+      0.004,
+      0.229
+     ]
+    },
+    {
+     "name": "plant_d",
+     "triangles": 5180,
+     "bboxMeters": [
+      0.481,
+      0.301,
+      0.351
+     ],
+     "offset": [
+      -0.986,
+      0.005,
+      -0.724
+     ]
+    },
+    {
+     "name": "plant_c",
+     "triangles": 4536,
+     "bboxMeters": [
+      0.601,
+      0.358,
+      0.657
+     ],
+     "offset": [
+      1.098,
+      0.003,
+      0.237
+     ]
+    },
+    {
+     "name": "plant_e",
+     "triangles": 3832,
+     "bboxMeters": [
+      0.32,
+      0.159,
+      0.29
+     ],
+     "offset": [
+      -0.021,
+      0.007,
+      -0.675
+     ]
+    },
+    {
+     "name": "plant_f",
+     "triangles": 4352,
+     "bboxMeters": [
+      0.313,
+      0.139,
+      0.279
+     ],
+     "offset": [
+      1.046,
+      0.006,
+      -0.717
+     ]
+    }
+   ],
+   "trianglesNote": "triangles = whole file; instance a single node (see parts[].triangles)"
+  },
+  "pachira_aquatica_01": {
+   "url": "assets/models/pachira_aquatica_01.glb",
+   "lods": [
+    "assets/models/pachira_aquatica_01.glb"
+   ],
+   "triangles": 25384,
+   "bboxMeters": [
+    6.869,
+    1.904,
+    0.997
+   ],
+   "suggestedUse": "Four pachira (money tree) saplings with palmate leaves (nodes tree_a..tree_d, 0.85-1.65 m; bark + alpha-masked leaves). Tropical shrubs / young trees by the hut; scale 1-2.5x.",
+   "source": "https://polyhaven.com/a/pachira_aquatica_01",
+   "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+   ],
+   "license": "CC0",
+   "sourceTriangles": 76914,
+   "files": [
+    {
+     "url": "assets/models/pachira_aquatica_01.glb",
+     "lod": 0,
+     "bytes": 1963708,
+     "triangles": 25384,
+     "textureSize": 1024
+    }
+   ],
+   "materials": [
+    {
+     "name": "pachira_aquatica_01_bark",
+     "alphaMode": "OPAQUE",
+     "doubleSided": true
+    },
+    {
+     "name": "pachira_aquatica_01_leaves",
+     "alphaMode": "MASK",
+     "doubleSided": true
+    }
+   ],
+   "parts": [
+    {
+     "name": "tree_a",
+     "triangles": 7645,
+     "bboxMeters": [
+      0.744,
+      1.302,
+      0.647
+     ],
+     "offset": [
+      -3.063,
+      0.0,
+      0.14
+     ]
+    },
+    {
+     "name": "tree_b",
+     "triangles": 1679,
+     "bboxMeters": [
+      0.503,
+      0.735,
+      0.607
+     ],
+     "offset": [
+      -1.111,
+      0.01,
+      0.18
+     ]
+    },
+    {
+     "name": "tree_c",
+     "triangles": 6785,
+     "bboxMeters": [
+      0.975,
+      1.149,
+      0.924
+     ],
+     "offset": [
+      0.983,
+      0.012,
+      -0.001
+     ]
+    },
+    {
+     "name": "tree_d",
+     "triangles": 9275,
+     "bboxMeters": [
+      1.054,
+      1.902,
+      0.997
+     ],
+     "offset": [
+      2.907,
+      0.002,
+      0.0
+     ]
+    }
+   ],
+   "trianglesNote": "triangles = whole file; instance a single node (see parts[].triangles)"
+  },
+  "fern_02": {
+   "url": "assets/models/fern_02.glb",
+   "lods": [
+    "assets/models/fern_02.glb"
+   ],
+   "triangles": 6232,
+   "bboxMeters": [
+    1.973,
+    0.428,
+    1.724
+   ],
+   "suggestedUse": "Four fern clumps (nodes fern_02_a..d). Damp shady spots at the cave-wall base. Alpha-masked.",
+   "source": "https://polyhaven.com/a/fern_02",
+   "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+   ],
+   "license": "CC0",
+   "sourceTriangles": 6232,
+   "files": [
+    {
+     "url": "assets/models/fern_02.glb",
+     "lod": 0,
+     "bytes": 522184,
+     "triangles": 6232,
+     "textureSize": 1024
+    }
+   ],
+   "materials": [
+    {
+     "name": "fern_02",
+     "alphaMode": "MASK",
+     "doubleSided": true
+    }
+   ],
+   "parts": [
+    {
+     "name": "fern_02_b",
+     "triangles": 2384,
+     "bboxMeters": [
+      0.99,
+      0.428,
+      0.894
+     ],
+     "offset": [
+      -0.491,
+      0.0,
+      -0.415
+     ]
+    },
+    {
+     "name": "fern_02_c",
+     "triangles": 2248,
+     "bboxMeters": [
+      0.874,
+      0.349,
+      0.765
+     ],
+     "offset": [
+      0.549,
+      0.002,
+      -0.475
+     ]
+    },
+    {
+     "name": "fern_02_a",
+     "triangles": 784,
+     "bboxMeters": [
+      0.552,
+      0.287,
+      0.613
+     ],
+     "offset": [
+      -0.48,
+      0.002,
+      0.555
+     ]
+    },
+    {
+     "name": "fern_02_d",
+     "triangles": 816,
+     "bboxMeters": [
+      0.573,
+      0.213,
+      0.593
+     ],
+     "offset": [
+      0.537,
+      0.017,
+      0.504
+     ]
+    }
+   ],
+   "trianglesNote": "triangles = whole file; instance a single node (see parts[].triangles)"
+  },
+  "shrub_03": {
+   "url": "assets/models/shrub_03.glb",
+   "lods": [
+    "assets/models/shrub_03.glb"
+   ],
+   "triangles": 8287,
+   "bboxMeters": [
+    1.367,
+    0.403,
+    0.151
+   ],
+   "suggestedUse": "Four small leafy shrubs (nodes shrub_03_a..d). Ground cover on the grassy plateau. Alpha-masked.",
+   "source": "https://polyhaven.com/a/shrub_03",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "license": "CC0",
+   "sourceTriangles": 8287,
+   "files": [
+    {
+     "url": "assets/models/shrub_03.glb",
+     "lod": 0,
+     "bytes": 722408,
+     "triangles": 8287,
+     "textureSize": 1024
+    }
+   ],
+   "materials": [
+    {
+     "name": "shrub_03",
+     "alphaMode": "MASK",
+     "doubleSided": true
+    }
+   ],
+   "parts": [
+    {
+     "name": "shrub_03_a",
+     "triangles": 2385,
+     "bboxMeters": [
+      0.201,
+      0.403,
+      0.151
+     ],
+     "offset": [
+      -0.583,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "name": "shrub_03_b",
+     "triangles": 2134,
+     "bboxMeters": [
+      0.184,
+      0.353,
+      0.123
+     ],
+     "offset": [
+      -0.153,
+      0.001,
+      -0.004
+     ]
+    },
+    {
+     "name": "shrub_03_c",
+     "triangles": 1790,
+     "bboxMeters": [
+      0.096,
+      0.304,
+      0.113
+     ],
+     "offset": [
+      0.254,
+      0.001,
+      0.001
+     ]
+    },
+    {
+     "name": "shrub_03_d",
+     "triangles": 1978,
+     "bboxMeters": [
+      0.113,
+      0.256,
+      0.089
+     ],
+     "offset": [
+      0.627,
+      0.001,
+      0.007
+     ]
+    }
+   ],
+   "trianglesNote": "triangles = whole file; instance a single node (see parts[].triangles)"
+  }
+ },
+ "textures": {
+  "cliff_side": {
+   "maps": {
+    "arm_1k": "assets/tex/cliff_side/arm_1k.jpg",
+    "arm_2k": "assets/tex/cliff_side/arm_2k.jpg",
+    "diff_1k": "assets/tex/cliff_side/diff_1k.jpg",
+    "diff_2k": "assets/tex/cliff_side/diff_2k.jpg",
+    "nor_1k": "assets/tex/cliff_side/nor_1k.jpg",
+    "nor_2k": "assets/tex/cliff_side/nor_2k.jpg"
+   },
+   "suggestedUse": "Layered strata rock: the primary cave wall / ceiling material (triplanar, two scales).",
+   "source": "https://polyhaven.com/a/cliff_side",
+   "license": "CC0"
+  },
+  "coast_sand_01": {
+   "maps": {
+    "arm_1k": "assets/tex/coast_sand_01/arm_1k.jpg",
+    "arm_2k": "assets/tex/coast_sand_01/arm_2k.jpg",
+    "diff_1k": "assets/tex/coast_sand_01/diff_1k.jpg",
+    "diff_2k": "assets/tex/coast_sand_01/diff_2k.jpg",
+    "nor_1k": "assets/tex/coast_sand_01/nor_1k.jpg",
+    "nor_2k": "assets/tex/coast_sand_01/nor_2k.jpg"
+   },
+   "suggestedUse": "Beach sand with grains and small debris: upper beach / path to the hut.",
+   "source": "https://polyhaven.com/a/coast_sand_01",
+   "license": "CC0"
+  },
+  "damp_beach_sand": {
+   "maps": {
+    "arm_1k": "assets/tex/damp_beach_sand/arm_1k.jpg",
+    "arm_2k": "assets/tex/damp_beach_sand/arm_2k.jpg",
+    "diff_1k": "assets/tex/damp_beach_sand/diff_1k.jpg",
+    "diff_2k": "assets/tex/damp_beach_sand/diff_2k.jpg",
+    "nor_1k": "assets/tex/damp_beach_sand/nor_1k.jpg",
+    "nor_2k": "assets/tex/damp_beach_sand/nor_2k.jpg"
+   },
+   "suggestedUse": "Wet compact sand: the swash zone along the waterline.",
+   "source": "https://polyhaven.com/a/damp_beach_sand",
+   "license": "CC0"
+  },
+  "mossy_rock": {
+   "maps": {
+    "arm_1k": "assets/tex/mossy_rock/arm_1k.jpg",
+    "arm_2k": "assets/tex/mossy_rock/arm_2k.jpg",
+    "diff_1k": "assets/tex/mossy_rock/diff_1k.jpg",
+    "diff_2k": "assets/tex/mossy_rock/diff_2k.jpg",
+    "nor_1k": "assets/tex/mossy_rock/nor_1k.jpg",
+    "nor_2k": "assets/tex/mossy_rock/nor_2k.jpg"
+   },
+   "suggestedUse": "Damp grey-green rock with moss and lichen: the wet tide zone, dripping cave-wall base and mossy cave mouth. Blend over cliff_side / rock_face by height above water, wetness or upward-facing normals; drop roughness ~30 % for a wet sheen.",
+   "source": "https://polyhaven.com/a/mossy_rock",
+   "license": "CC0",
+   "authors": [
+    "Rob Tuytel"
+   ]
+  },
+  "palm_frond": {
+   "maps": {
+    "alpha_1k": "assets/tex/palm_frond/alpha_1k.png",
+    "alpha_2k": "assets/tex/palm_frond/alpha_2k.png",
+    "arm_1k": "assets/tex/palm_frond/arm_1k.jpg",
+    "arm_2k": "assets/tex/palm_frond/arm_2k.jpg",
+    "diff_1k": "assets/tex/palm_frond/diff_1k.jpg",
+    "diff_2k": "assets/tex/palm_frond/diff_2k.jpg",
+    "nor_1k": "assets/tex/palm_frond/nor_1k.jpg",
+    "nor_2k": "assets/tex/palm_frond/nor_2k.jpg"
+   },
+   "suggestedUse": "One pinnate coconut-palm frond card with alpha (alpha_*.png is the opacity: use it as alphaMap, or as map alpha, with alphaTest ~0.5 and DoubleSide). The rachis runs up the texture's centre column (u = 0.5), base at the bottom edge (v = 0 with three's default flipY), tip at the top; leaflets angle toward the tip. Bend/droop the card along the rachis; 8-14 fronds per crown; flutter tips with the WIND chunk.",
+   "source": "https://ambientcg.com/a/Foliage008",
+   "license": "CC0",
+   "derivedBy": "tools/assets_textures.py (palm frond composed from the source's leaf blades)"
+  },
+  "palm_tree_bark": {
+   "maps": {
+    "arm_1k": "assets/tex/palm_tree_bark/arm_1k.jpg",
+    "diff_1k": "assets/tex/palm_tree_bark/diff_1k.jpg",
+    "nor_1k": "assets/tex/palm_tree_bark/nor_1k.jpg"
+   },
+   "suggestedUse": "Palm trunk bark (1k only): palm trunks.",
+   "source": "https://polyhaven.com/a/palm_tree_bark",
+   "license": "CC0"
+  },
+  "seabed_sand_shells": {
+   "maps": {
+    "arm_1k": "assets/tex/seabed_sand_shells/arm_1k.jpg",
+    "arm_2k": "assets/tex/seabed_sand_shells/arm_2k.jpg",
+    "diff_1k": "assets/tex/seabed_sand_shells/diff_1k.jpg",
+    "diff_2k": "assets/tex/seabed_sand_shells/diff_2k.jpg",
+    "nor_1k": "assets/tex/seabed_sand_shells/nor_1k.jpg",
+    "nor_2k": "assets/tex/seabed_sand_shells/nor_2k.jpg"
+   },
+   "suggestedUse": "Pale sand with small shells and pebbles: the clear-water pool seabed seen through the emerald shallows (reference B) and the strip just below the tide line.",
+   "source": "https://ambientcg.com/a/Ground060",
+   "license": "CC0"
+  }
+ },
+ "retired": {
+  "date": "2026-11-19",
+  "note": "v6d pipeline: removed from assets/ (no code referenced them; grep of js/). Credits kept in assets/CREDITS.md, section \"Retired assets (v6d)\". Re-fetch from Poly Haven by id if ever needed.",
+  "models": [
+   "Lantern_01",
+   "coast_land_rocks_03",
+   "coastal_cliff_01",
+   "coastal_cliff_02",
+   "dead_tree_trunk_02",
+   "dry_branches_medium_01",
+   "modular_wooden_pier",
+   "rock_face_01",
+   "rock_face_02",
+   "rock_moss_set_01",
+   "stone_fire_pit",
+   "wooden_bucket_01",
+   "wooden_lantern_01"
+  ],
+  "textures": [
+   "aerial_beach_01",
+   "rock_face",
+   "seaside_rock",
+   "thatch_roof_angled",
+   "weathered_planks",
+   "worn_planks"
+  ],
+  "hdri": [
+   "kloofendal_48d_partly_cloudy_puresky",
+   "qwantani_moonrise_puresky"
+  ]
+ }
+}

@@ -1,0 +1,259 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   css/s-notes.css — Notes over the moonlit canopy (v11, js/ui/sections/notes.js; the scene is the world
+   js/worlds/notes.js, owner reference 38). Scoped under .sx--notes.
+   · the prompt: plain words on the calm meadow, moonlit ink with a soft dark halo, a hairline that
+     lengthens on hover / focus;
+   · the reader: a very dark, slightly translucent wash (no blur, no glass, no card) under a sidebar, a
+     reading column and a contents rail; the wash fades out to the right, so the moon and the sky stay.
+     Ink ≥ 7:1 on the wash over the brightest cloud (worst case ≈ rgb(44,44,66) under the wash).
+   No letter-spacing (house rule). Serif for reading and titles, the sans for interface and metadata.
+   ───────────────────────────────────────────────────────────────────────────── */
+.sx--notes {
+  --nt-ink-rgb: 236, 230, 220;          /* the site's one light ink (final pass) */
+  --nt-ink: rgba(var(--nt-ink-rgb), .86);
+  --nt-soft: rgba(var(--nt-ink-rgb), .66);
+  --nt-faint: rgba(var(--nt-ink-rgb), .5);
+  --nt-hair: rgba(var(--nt-ink-rgb), .13);
+  --nt-acc-rgb: 192, 182, 236;          /* the clouds' lavender: marks, links, the selected note */
+  --nt-acc: rgb(var(--nt-acc-rgb));
+  --nt-bg-rgb: 8, 9, 18;
+  --nt-side: clamp(250px, 19vw, 320px);
+  --nt-toc: clamp(190px, 13.5vw, 240px);
+  --nt-col: clamp(580px, calc(100vw - var(--nt-side) - var(--nt-toc) - 290px), 720px);
+  --nt-top: calc(var(--header-h, 64px) + 22px);
+  color: var(--nt-ink);
+}
+
+/* ---------------------------------------------------------------- the prompt on the meadow */
+.sx--notes .nt-prompt-wrap { position: absolute; transform: translateY(-50%); pointer-events: none; }
+.sx--notes .nt-prompt-wrap[hidden] { display: none; }
+.sx--notes .nt-prompt {
+  pointer-events: auto; display: grid; justify-items: start; gap: 5px;
+  padding: 12px 16px 14px; margin: -12px -16px;
+  color: var(--nt-ink); text-align: left;
+  text-shadow: 0 0 2px rgba(4, 5, 12, .6), 0 0 18px rgba(4, 5, 12, .55);
+}
+.sx--notes .nt-prompt-k { font: 400 12px/1.2 var(--f-serif); color: var(--nt-soft); opacity: .8; }
+.sx--notes .nt-prompt-t { font: 400 clamp(16px, 1.08vw, 18.5px)/1.1 var(--f-serif); opacity: .88; }   /* pass 2: smaller, quieter */
+.sx--notes .nt-prompt-line {
+  display: block; width: 36px; height: 1px; margin-top: 6px; background: currentColor; opacity: .4;
+  box-shadow: 0 0 6px rgba(4, 5, 12, .6);
+  transform-origin: 0 50%; transition: transform .7s var(--ease), opacity .7s var(--ease);
+}
+.sx--notes .nt-prompt:hover .nt-prompt-line, .sx--notes .nt-prompt:focus-visible .nt-prompt-line { transform: scaleX(2.6); opacity: .9; }
+.sx--notes .nt-prompt:focus-visible { outline-offset: 2px; }
+/* the note's title and the sidebar heading take focus only so a screen reader starts there (tabindex -1, not
+   controls): no ring drawn around them on the quiet page */
+.sx--notes .nt-title:focus, .sx--notes .nt-side-h:focus { outline: none; }
+
+/* ---------------------------------------------------------------- the reader */
+.sx--notes .nt-reader { position: absolute; inset: 0; pointer-events: none; }
+.sx--notes .nt-reader[hidden] { display: none; }
+.sx--notes .nt-shade {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: min(100vw, calc(var(--nt-side) + var(--nt-col) + var(--nt-toc) + 240px));
+  background: linear-gradient(90deg,
+    rgba(var(--nt-bg-rgb), .87) 0, rgba(var(--nt-bg-rgb), .84) calc(100% - 300px),
+    rgba(var(--nt-bg-rgb), .62) calc(100% - 150px), rgba(var(--nt-bg-rgb), .2) calc(100% - 50px), rgba(var(--nt-bg-rgb), 0) 100%);
+  pointer-events: none;
+}
+.sx--notes .nt-panel {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  display: grid; grid-template-columns: var(--nt-side) var(--nt-col) var(--nt-toc);
+  pointer-events: auto;
+}
+
+/* sidebar */
+.sx--notes .nt-side {
+  position: relative; display: flex; flex-direction: column; min-height: 0;
+  /* v11h: the list's scroll box ends above the lower-left "Back to the cove" (css/world-back.css: bottom
+     max(22px, 3vh), its line clamp(13px, .2vw + 10px, 16px) + 20px of padding) with ~16px to spare, so the
+     last note never sits under the control and neither hides the other */
+  padding: var(--nt-top) 26px calc(max(22px, 3vh) + clamp(13px, calc(.2vw + 10px), 16px) + 36px) var(--gutter);
+  border-right: 1px solid var(--nt-hair);
+}
+.sx--notes .nt-side-h { display: flex; align-items: baseline; gap: 12px; font: 400 31px/1.1 var(--f-serif); color: var(--nt-ink); }
+.sx--notes .nt-count { display: none; font: 400 13px/1 var(--f-sans); color: var(--nt-faint); font-variant-numeric: tabular-nums; font-style: normal; }
+.sx--notes .nt-search { display: block; margin: 24px 0 16px; }
+.sx--notes .nt-search-in {
+  width: 100%; padding: 6px 0 8px; border: 0; border-bottom: 1px solid rgba(var(--nt-ink-rgb), .28); border-radius: 0;
+  background: transparent; color: var(--nt-ink); font: 400 15px/1.4 var(--f-sans); outline: none;
+  transition: border-color .3s var(--ease);
+}
+.sx--notes .nt-search-in::placeholder { color: var(--nt-faint); opacity: 1; }
+.sx--notes .nt-search-in:focus { border-bottom-color: var(--nt-acc); }
+.sx--notes .nt-search-in::-webkit-search-cancel-button {   /* r1: a hairline x in the ink (the native one tinted salmon) */
+  -webkit-appearance: none; appearance: none; width: 11px; height: 11px; margin-left: 8px; cursor: pointer;
+  background:
+    linear-gradient(45deg, transparent calc(50% - .6px), rgba(var(--nt-ink-rgb), .7) calc(50% - .6px), rgba(var(--nt-ink-rgb), .7) calc(50% + .6px), transparent calc(50% + .6px)),
+    linear-gradient(-45deg, transparent calc(50% - .6px), rgba(var(--nt-ink-rgb), .7) calc(50% - .6px), rgba(var(--nt-ink-rgb), .7) calc(50% + .6px), transparent calc(50% + .6px));
+}
+.sx--notes .nt-search-in::-webkit-search-cancel-button:hover { opacity: .75; }
+.sx--notes .nt-tags { display: flex; flex-wrap: wrap; gap: 4px 15px; margin: 2px 0 18px; }
+.sx--notes .nt-tag {
+  padding: 2px 0; border-bottom: 1px solid transparent;
+  font: 400 13.5px/1.5 var(--f-sans); color: var(--nt-faint);
+  transition: color .25s var(--ease), border-color .25s var(--ease);
+}
+.sx--notes .nt-tag:hover { color: var(--nt-ink); }
+.sx--notes .nt-tag[aria-pressed="true"] { color: var(--nt-ink); border-bottom-color: var(--nt-acc); }
+.sx--notes .nt-nav {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0 -12px 0 -16px; padding: 2px 12px 18px 16px;
+  scrollbar-width: thin; scrollbar-color: rgba(var(--nt-ink-rgb), .18) transparent;
+  /* a short fade at the foot of the scroll box: more notes below read as continuing, not cut */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent);
+          mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent);
+}
+.sx--notes .nt-list > li + li { border-top: 1px solid rgba(var(--nt-ink-rgb), .07); }
+.sx--notes .nt-item {
+  display: grid; gap: 4px; padding: 14px 0 14px 15px; margin-left: -16px;
+  border-left: 1px solid transparent; color: var(--nt-soft); text-decoration: none;
+  transition: color .25s var(--ease), border-color .25s var(--ease);
+}
+.sx--notes .nt-item:hover { color: var(--nt-ink); }
+.sx--notes .nt-item.is-on { color: var(--nt-ink); border-left-color: var(--nt-acc); }
+.sx--notes .nt-item-t { font: 400 17.5px/1.3 var(--f-serif); }
+.sx--notes .nt-item-s { font: 400 14.5px/1.35 var(--f-serif); color: var(--nt-faint); }
+.sx--notes .nt-item-m { display: flex; gap: 8px; margin-top: 2px; font: 400 12.5px/1.4 var(--f-sans); color: var(--nt-faint); }
+.sx--notes .nt-none { padding: 16px 0; font: 400 15px/1.4 var(--f-serif); color: var(--nt-faint); }
+.sx--notes .nt-none[hidden] { display: none; }
+
+/* the reading column (its own scroll; the header band fades it out as it passes under) */
+.sx--notes .nt-main {
+  position: relative; height: 100vh; overflow-y: auto; overscroll-behavior: contain; outline: none;
+  padding: var(--nt-top) clamp(28px, 3vw, 60px) 0;
+  scrollbar-width: thin; scrollbar-color: rgba(var(--nt-ink-rgb), .2) transparent;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--header-h, 64px) - 10px), #000 calc(var(--header-h, 64px) + 18px));
+          mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--header-h, 64px) - 10px), #000 calc(var(--header-h, 64px) + 18px));
+}
+/* the measure: ~65-75 characters a line (r1: 'ch' is the width of '0' in Newsreader, far wider than an
+   average letter, so 70ch gave 90-100; 28em of 19px holds ~70) */
+.sx--notes .nt-art { max-width: 28em; margin: 0 auto; padding-bottom: 34vh; font-size: 19px; }
+.sx--notes .nt-kicker { margin-bottom: 12px; font: 400 15.5px/1.4 var(--f-serif); color: var(--nt-acc); }
+.sx--notes .nt-title { margin: 0; font: 400 clamp(36px, 3vw, 48px)/1.08 var(--f-serif); color: var(--nt-ink); text-wrap: balance; }
+.sx--notes .nt-sub { margin-top: 12px; font: 400 21px/1.35 var(--f-serif); color: var(--nt-soft); }
+.sx--notes .nt-meta { display: flex; gap: 10px; margin-top: 16px; font: 400 13px/1.5 var(--f-sans); color: var(--nt-faint); }
+.sx--notes .nt-meta i, .sx--notes .nt-item-m i { font-family: var(--f-serif); font-size: 1.08em; }
+.sx--notes .nt-lede { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--nt-hair); font: 400 19.5px/1.6 var(--f-serif); color: var(--nt-soft); }
+
+.sx--notes .nt-body { margin-top: 28px; font: 400 19px/1.7 var(--f-serif); color: rgba(var(--nt-ink-rgb), .93); hanging-punctuation: first; }
+.sx--notes .nt-body > :first-child { margin-top: 0; }
+.sx--notes .nt-body p { margin: 0 0 1.05em; }
+/* headings under the note's h1: h2 sections, h3 subsections, h4 / h5 run-in levels (r1) */
+.sx--notes .nt-body h2 { margin: 1.9em 0 .5em; font: 400 27px/1.25 var(--f-serif); color: var(--nt-ink); scroll-margin-top: 24px; text-wrap: balance; }
+.sx--notes .nt-body h3 { margin: 1.7em 0 .45em; font: 500 22px/1.3 var(--f-serif); color: var(--nt-ink); scroll-margin-top: 24px; text-wrap: balance; }
+.sx--notes .nt-body h4 { margin: 1.6em 0 .45em; font: 600 16.5px/1.35 var(--f-sans); color: var(--nt-ink); scroll-margin-top: 24px; }
+.sx--notes .nt-body h5 { margin: 1.4em 0 .4em; font: 600 14.5px/1.35 var(--f-sans); color: var(--nt-soft); scroll-margin-top: 24px; }
+.sx--notes .nt-body strong { font-weight: 600; color: var(--nt-ink); }
+.sx--notes .nt-body em { font-style: italic; }
+.sx--notes .nt-body a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: rgba(var(--nt-acc-rgb), .75); transition: text-decoration-color .25s var(--ease); }
+.sx--notes .nt-body a:hover { text-decoration-color: var(--nt-ink); }
+.sx--notes .nt-body ul, .sx--notes .nt-body ol { margin: 0 0 1.05em; padding-left: 1.3em; }
+.sx--notes .nt-body ul { list-style: disc; }
+.sx--notes .nt-body ol { list-style: decimal; }
+.sx--notes .nt-body li { margin: 0 0 .35em; padding-left: .2em; }
+.sx--notes .nt-body li::marker { color: rgba(var(--nt-acc-rgb), .8); }
+.sx--notes .nt-body blockquote { margin: 1.5em 0; padding: 2px 0 2px 20px; border-left: 1px solid var(--nt-acc); font-style: normal; color: var(--nt-soft); }
+.sx--notes .nt-body blockquote p { margin: 0; }
+.sx--notes .nt-body hr { margin: 2em 0; border: 0; border-top: 1px solid var(--nt-hair); }
+.sx--notes .nt-body code { padding: .08em .34em; border-radius: 3px; background: rgba(var(--nt-ink-rgb), .08); font: 400 .82em/1 var(--f-mono); color: var(--nt-ink); }
+.sx--notes .nt-body .nts-code {
+  margin: 1.4em 0 1.6em; padding: 16px 18px; overflow-x: auto; border: 1px solid rgba(var(--nt-ink-rgb), .1); border-radius: 3px;
+  background: rgba(3, 4, 10, .55); font: 400 14px/1.62 var(--f-mono); color: rgba(var(--nt-ink-rgb), .92); tab-size: 2;
+  scrollbar-width: thin; scrollbar-color: rgba(var(--nt-ink-rgb), .2) transparent;
+}
+.sx--notes .nt-body .nts-code code { padding: 0; background: none; font: inherit; }
+.sx--notes .nt-body .tk-k { color: rgb(196, 186, 240); }
+.sx--notes .nt-body .tk-s { color: rgb(214, 196, 160); }
+.sx--notes .nt-body .tk-n { color: rgb(170, 206, 214); }
+.sx--notes .nt-body .tk-c { color: rgba(var(--nt-ink-rgb), .55); font-style: normal; }
+.sx--notes .nt-body .nts-table { margin: 1.4em 0 1.6em; overflow-x: auto; scrollbar-width: thin; outline: none; }
+/* (fix round 2) a keyboard user who tabs onto a wide table (a scroll container) sees where focus is */
+.sx--notes .nt-body .nts-table:focus-visible { outline: 1px solid rgba(var(--nt-ink-rgb), .55); outline-offset: 4px; border-radius: 2px; }
+.sx--notes .nt-body table { width: 100%; border-collapse: collapse; font: 400 15px/1.5 var(--f-sans); font-variant-numeric: tabular-nums; }
+.sx--notes .nt-body th { padding: 8px 14px 8px 0; border-bottom: 1px solid rgba(var(--nt-ink-rgb), .3); text-align: left; font-weight: 600; color: var(--nt-ink); white-space: nowrap; }
+.sx--notes .nt-body td { padding: 8px 14px 8px 0; border-bottom: 1px solid rgba(var(--nt-ink-rgb), .09); color: rgba(var(--nt-ink-rgb), .9); vertical-align: top; }
+.sx--notes .nt-body .nts-math--block { margin: 1.3em 0 1.5em; overflow-x: auto; overflow-y: hidden; text-align: center; }
+.sx--notes .nt-body .katex { font-size: 1.06em; color: var(--nt-ink); }
+.sx--notes .nt-body img { display: block; max-width: 100%; height: auto; border-radius: 2px; }
+.sx--notes .nt-body .nts-fig, .sx--notes .nt-fig { margin: 1.6em 0 1.8em; }
+.sx--notes .nt-body figcaption, .sx--notes .nt-fig figcaption { margin-top: 10px; font: 400 15px/1.45 var(--f-serif); color: var(--nt-faint); }
+.sx--notes .nt-body .dg, .sx--notes .nt-fig .dg {
+  --dg-line: rgba(var(--nt-ink-rgb), .78); --dg-thin: rgba(var(--nt-ink-rgb), .36); --dg-ink: var(--nt-ink);
+  --dg-soft: rgba(var(--nt-ink-rgb), .78); --dg-accent: var(--nt-acc); --dg-fill: rgba(var(--nt-ink-rgb), .05);
+  max-width: 100%;
+}
+.sx--notes .nt-fig .dg .dg-f { fill: var(--dg-fill); }
+.sx--notes .nt-fig .dg .dg-x { font-size: calc(13px * var(--dg-k, 1)); }
+.sx--notes .nt-fig .dg .dg-s { font-size: calc(12px * var(--dg-k, 1)); }
+.sx--notes .nt-fig .dg .dg-n { font-size: calc(14px * var(--dg-k, 1)); }
+
+/* previous / next */
+.sx--notes .nt-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 3em; padding-top: 22px; border-top: 1px solid var(--nt-hair); }
+.sx--notes .nt-pn-a { display: grid; gap: 4px; color: var(--nt-soft); text-decoration: none; transition: color .25s var(--ease); }
+.sx--notes .nt-pn-a:hover { color: var(--nt-ink); }
+.sx--notes .nt-pn--next { text-align: right; justify-items: end; }
+.sx--notes .nt-pn-k { font: 400 12.5px/1.4 var(--f-sans); color: var(--nt-faint); }
+.sx--notes .nt-pn-t { font: 400 18px/1.3 var(--f-serif); }
+
+/* the rail: close + contents */
+.sx--notes .nt-rail { position: relative; min-height: 0; padding: var(--nt-top) 22px 0 clamp(14px, 1.4vw, 26px); }
+.sx--notes .nt-close {
+  position: absolute; top: calc(var(--nt-top) - 8px); right: 18px; width: 38px; height: 38px;
+  display: grid; place-items: center; border-radius: 50%; color: var(--nt-soft);
+  transition: color .25s var(--ease), background-color .25s var(--ease);
+}
+.sx--notes .nt-close:hover { color: var(--nt-ink); background: rgba(var(--nt-ink-rgb), .07); }
+.sx--notes .nt-toc { margin-top: 76px; max-height: calc(100vh - var(--nt-top) - 140px); overflow-y: auto; scrollbar-width: none; }
+.sx--notes .nt-toc[hidden] { display: none; }
+.sx--notes .nt-toc-h { margin-bottom: 12px; font: 400 15.5px/1.3 var(--f-serif); color: var(--nt-faint); }
+.sx--notes .nt-toc-a {
+  display: block; padding: 5px 0 5px 13px; border-left: 1px solid var(--nt-hair);
+  font: 400 13.5px/1.4 var(--f-sans); color: var(--nt-faint); text-decoration: none;
+  transition: color .25s var(--ease), border-color .25s var(--ease);
+}
+.sx--notes .nt-toc-a--sub { padding-left: 25px; font-size: 13px; }
+.sx--notes .nt-toc-a:hover { color: var(--nt-ink); }
+.sx--notes .nt-toc-a.is-on { color: var(--nt-ink); border-left-color: var(--nt-acc); }
+
+/* ---------------------------------------------------------------- resizing the sections (v11z, owner: "the ability to
+   adjust the sections of the Notes"): a handle on the list's edge and one on the note's right edge; a hairline in the
+   lavender shows on hover, focus and while dragging. js/ui/sections/notes.js sets --nt-side / --nt-col inline. */
+.sx--notes .nt-grip { position: absolute; top: 0; bottom: 0; z-index: 3; width: 13px; touch-action: none; outline: none; }
+.sx--notes .nt-grip--side { right: -7px; }
+.sx--notes .nt-grip--col { left: -3px; width: 11px; }   /* (mostly in the rail: the note's scrollbar stays free) */
+.sx--notes .nt-grip--col::after { left: 2px; }
+.sx--notes .nt-grip::after {
+  content: ''; position: absolute; left: 6px; top: calc(var(--nt-top) - 6px); bottom: 64px; width: 1px;
+  background: rgba(var(--nt-acc-rgb), 0); transition: background-color .25s var(--ease);
+}
+.sx--notes .nt-grip:hover::after, .sx--notes .nt-grip.is-drag::after { background: rgba(var(--nt-acc-rgb), .55); }
+.sx--notes .nt-grip:focus-visible::after { background: rgba(var(--nt-acc-rgb), .85); width: 2px; left: 5.5px; }
+html .sx--notes .nt-grip, html .sx--notes.is-resizing, html .sx--notes.is-resizing * { cursor: col-resize !important; }
+.sx--notes.is-resizing { user-select: none; -webkit-user-select: none; }
+/* a wider column gives the text a wider measure too (by default the measure stays ~70 characters) */
+.sx--notes .nt-art { max-width: max(28em, calc(100% - 128px)); }
+
+/* ---------------------------------------------------------------- narrower windows */
+@media (max-width: 1180px) {
+  .sx--notes { --nt-toc: 64px; --nt-col: clamp(480px, calc(100vw - var(--nt-side) - 64px - 120px), 760px); }
+  .sx--notes .nt-toc { display: none; }
+}
+@media (max-width: 860px) {
+  .sx--notes .nt-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); right: 0; }
+  .sx--notes .nt-shade { width: 100vw; background: rgba(var(--nt-bg-rgb), .9); }
+  .sx--notes .nt-side { padding: var(--nt-top) 24px 0; border-right: 0; max-height: 40vh; }
+  .sx--notes .nt-main { height: auto; padding-top: 18px; -webkit-mask-image: none; mask-image: none; }
+  .sx--notes .nt-rail { position: absolute; top: 0; right: 0; padding: 0; }
+  .sx--notes .nt-grip { display: none; }
+}
+
+/* ---------------------------------------------------------------- reduced motion / Still */
+@media (prefers-reduced-motion: reduce) {
+  .sx--notes .nt-prompt-line, .sx--notes .nt-item, .sx--notes .nt-tag, .sx--notes .nt-toc-a { transition: none; }
+}
+html[data-motion="still"] .sx--notes .nt-prompt-line { transition: none; }
+
+/* (final pass: italics only for <em> in a note's text) the 'Draft' tag and the diagrams' labels upright too */
+.sx--notes .nt-draft, .sx--notes .nt-body svg text { font-style: normal; }

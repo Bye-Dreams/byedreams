@@ -1,0 +1,182 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   css/s-projects.css — Projects: what the telescope sees (js/ui/sections/projects.js).
+   Scoped under .sx--projects. The case study's paper is css/s-case.css.
+
+   Ink is decided per block from the backdrop probe (data-ink="dark" | "light" on the block, set by
+   projects.js through shared.js inkFor): dark ink with a pale halo by day / golden hour / dawn,
+   light ink with a veil halo in the blue hour. Large text sits on one static radial grad (.rd-grad,
+   strength --grad-a 0.30–0.46); the chalk drawing has none (its labels carry their own halo). No slabs, no blur, no letter-spacing, no uppercase.
+   Only opacity / transform / clip-path animate.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.sx--projects {
+  --rd-pale: 248, 246, 240;
+  /* paper accent: the phase's dark accent, deepened enough for AA on the paper */
+  --rd-pacc: color-mix(in srgb, rgb(var(--accent-dark-rgb)) 74%, rgb(var(--paper-ink-rgb)));
+}
+
+/* ---------------------------------------------------------------- ink + halo (per block) */
+.sx--projects [data-ink="light"] {
+  --c: var(--ink-rgb); --hc: var(--halo-rgb); --acc: var(--accent-rgb);
+  color: rgb(var(--c));
+  text-shadow: 0 0 2px rgba(var(--hc), .6), 0 0 12px rgba(var(--hc), .5);
+}
+.sx--projects [data-ink="dark"] {
+  --c: var(--ink-dark-rgb); --hc: var(--rd-pale); --acc: var(--accent-dark-rgb);
+  color: rgb(var(--c));
+  text-shadow: 0 0 1px rgba(var(--hc), .9), 0 0 6px rgba(var(--hc), .7), 0 0 16px rgba(var(--hc), .45);
+}
+/* the static grad behind large text: veil under light ink, pale under dark ink */
+.sx--projects .rd-grad { position: absolute; pointer-events: none; --g: var(--veil-rgb);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(var(--g), var(--grad-a, .36)), rgba(var(--g), calc(var(--grad-a, .36) * .45)) 55%, rgba(var(--g), 0)); }
+.sx--projects .rd-grad[data-ink="dark"] { --g: var(--rd-pale); }
+/* the far titles' own grads: tighter and a little stronger (small type over any water) */
+.sx--projects .pj-tgrad { --grad-a: .5; }
+.sx--projects .pj-tgrad[data-ink="dark"] { --grad-a: .58; }
+
+/* ---------------------------------------------------------------- the index */
+.sx--projects .pj-stage { position: absolute; inset: 0; pointer-events: none; }
+.sx--projects .pj-stage[hidden] { display: none; }
+
+/* the spread in the sky */
+.sx--projects .pj-spread { position: absolute; }
+.sx--projects .pj-spread-in { position: relative; }
+.sx--projects .pj-spread-in.is-leaving { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+.sx--projects .pj-num {
+  font: 300 var(--num, 96px)/.95 var(--f-serif);
+  font-variant-numeric: lining-nums proportional-nums;
+  margin-left: -.04em;                   /* optical: the numeral's side bearing */
+}
+/* the head (numeral + words) steps right off the arch's vines as one (projects.js --head-dx); where
+   it still meets them, or the probe finds it short of AA, a head line wears the firmer glyph halo */
+.sx--projects .pj-num, .sx--projects .pj-words { translate: var(--head-dx, 0px) 0; }
+.sx--projects [data-ink="dark"] [data-halo="strong"], .sx--projects .pj-sea[data-ink="dark"][data-halo="strong"] {
+  text-shadow: 0 0 1px rgba(var(--hc), 1), 0 0 2px rgba(var(--hc), 1), 0 0 4px rgba(var(--hc), .95), 0 0 9px rgba(var(--hc), .8), 0 0 20px rgba(var(--hc), .55);
+}
+.sx--projects [data-ink="light"] [data-halo="strong"], .sx--projects .pj-sea[data-ink="light"][data-halo="strong"] {
+  text-shadow: 0 0 1px rgba(var(--hc), .95), 0 0 4px rgba(var(--hc), .85), 0 0 12px rgba(var(--hc), .6);
+}
+.sx--projects .pj-words { margin-top: .3em; font: italic 400 22px/1.25 var(--f-serif); opacity: .94; }
+/* v7 fix: where the probe finds the words short (firm halo), full ink and a touch more weight: the thin italic
+   read 4.1:1 on golden hour's coral cloud even with the halo */
+.sx--projects .pj-words:not(.pj-words--only)[data-halo="strong"] { opacity: 1; font-weight: 440; }
+.sx--projects .pj-words--only { margin-top: 0; font: 300 calc(var(--num, 96px) * .5)/1.08 var(--f-serif); opacity: 1; text-wrap: balance; }
+/* the blurb and its link: one isolated block, so its per-paragraph pools (horizon.js horizonStage().pools,
+   a canvas at z-index -1) sit under its text and leave with it */
+.sx--projects .pj-body { position: relative; isolation: isolate; }
+.sx--projects .pj-blurb { margin-top: 22px; font: 400 16px/1.58 var(--f-serif); max-width: 36em; text-wrap: pretty; }
+.sx--projects .pj-open {
+  display: inline-block; margin-top: 16px; padding-bottom: 2px;
+  font: 500 14px/1.2 var(--f-sans); color: inherit; text-decoration: none;
+  border-bottom: 1px solid currentColor; pointer-events: auto;
+}
+.sx--projects .pj-open:hover { border-bottom-color: rgb(var(--acc)); }
+
+/* the titles on the sea, receding toward the horizon (projects.js sets size, place, --ink-a) */
+/* the sea's titles share one isolated layer (the stage's box) so their pools sit under them */
+.sx--projects .pj-sea { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
+.sx--projects .pj-t {
+  position: absolute; display: block; white-space: nowrap;
+  font-family: var(--f-serif); font-weight: 300; line-height: 1.1;
+  color: inherit; text-decoration: none;
+  opacity: var(--ink-a, 1);
+  transition: opacity .52s var(--ease);
+  pointer-events: auto; cursor: pointer;
+}
+
+/* v7 fix: weight 300 at 18-24 px renders its strokes far paler than the ink on golden hour's mixed road
+   (measured ~[137,128,121] for ink [42,33,28]): the far titles take 400, the near one 350 under dark ink */
+.sx--projects .pj-t:not(.is-near) { font-weight: 400; }
+.sx--projects .pj-sea[data-ink="dark"] .pj-t.is-near { font-weight: 350; }
+/* the far titles' 13 px italic metric and the 13.5 px tags under dark ink: a little more weight too */
+.sx--projects .pj-t:not(.is-near) .pj-t-metric { font-weight: 470; }
+/* (dark tags: full ink, not the .86 fade — on golden hour's sun road the faded 520 measured 4.1:1) */
+.sx--projects .pj-sea[data-ink="dark"] .pj-tags { font-weight: 560; opacity: 1; }
+.sx--projects .pj-t:hover, .sx--projects .pj-t:focus-visible { opacity: max(var(--ink-a, 1), .94); }
+.sx--projects .pj-t.is-near:hover .pj-t-name, .sx--projects .pj-t.is-near:hover .pj-t-dek {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: rgba(var(--c), .55);
+}
+.sx--projects .pj-t-metric { margin-left: .55em; font: italic 400 max(13px, .62em)/1 var(--f-serif); }
+.sx--projects .pj-t.is-near .pj-t-metric { display: none; }
+.sx--projects .pj-t:not(.is-near) .pj-t-dek { display: none; }
+.sx--projects .pj-tags {
+  position: absolute; white-space: nowrap; margin: 0;
+  font: 450 13.5px/1.3 var(--f-sans); opacity: var(--ink-a, .86);
+}
+
+/* the drawing chalked on the sand: line ink only, the one highlighted element (.dg-hl) keeps the
+   accent; boxes at .6 of the ink (raised on bright sand) so they read as chalk, not UI chips, and a
+   label inside a box is in the serif italic. Every label carries a thin
+   halo stroke behind its glyphs (paint-order), so it reads on any sand without a pool under it. */
+.sx--projects .pj-chalk { position: absolute; margin: 0; }
+.sx--projects .pj-chalk[hidden] { display: none; }
+.sx--projects .pj-chalk-in { position: relative; margin: 0; }
+.sx--projects .pj-chalk-in.is-leaving { position: absolute; left: 0; bottom: 0; width: 100%; }
+.sx--projects .pj-chalk[data-ink="light"] .dg {
+  --dg-line: rgba(var(--ink-rgb), .9); --dg-thin: rgba(var(--ink-rgb), .62); --dg-ink: rgb(var(--ink-rgb));
+  --dg-soft: rgba(var(--ink-rgb), .94); --dg-accent: rgb(var(--accent-rgb)); --dg-fill: rgba(var(--ink-rgb), .07);
+  --dg-box: rgba(var(--ink-rgb), .56); --dg-halo: rgba(var(--halo-rgb), .78);
+}
+.sx--projects .pj-chalk[data-ink="dark"] .dg {
+  --dg-line: rgba(var(--ink-dark-rgb), .9); --dg-thin: rgba(var(--ink-dark-rgb), .62); --dg-ink: rgb(var(--ink-dark-rgb));
+  --dg-soft: rgb(var(--ink-dark-rgb)); --dg-accent: rgb(var(--accent-dark-rgb)); --dg-fill: rgba(var(--ink-dark-rgb), .06);
+  --dg-box: rgba(var(--ink-dark-rgb), .58); --dg-halo: rgba(var(--rd-pale), .82);
+}
+.sx--projects .pj-chalk .dg .dg-l { stroke-width: 1.25; }
+.sx--projects .pj-chalk .dg rect.dg-l, .sx--projects .pj-chalk .dg rect.dg-t { stroke: var(--dg-box); }
+.sx--projects .pj-chalk .dg .dg-a { stroke: var(--dg-box); }
+.sx--projects .pj-chalk .dg .dg-fa { fill: var(--dg-box); fill-opacity: .35; }
+.sx--projects .pj-chalk .dg .dg-hl, .sx--projects .pj-chalk .dg rect.dg-hl { stroke: var(--dg-accent); }
+.sx--projects .pj-chalk .dg .dg-hl.dg-fa, .sx--projects .pj-chalk .dg rect.dg-hl.dg-fa { fill: var(--dg-accent); fill-opacity: .6; }
+.sx--projects .pj-chalk .dg text { paint-order: stroke; stroke: var(--dg-halo); stroke-width: 3px; stroke-linejoin: round; }
+/* on a bright backdrop (pale sand by day / dawn: projects.js sets data-bright from the probe, or as a
+   floor where it cannot measure) the outlines are raised to ≥ 3:1 so they do not fade into the sand */
+.sx--projects .pj-chalk[data-ink="dark"][data-bright] .dg {
+  --dg-line: rgba(var(--ink-dark-rgb), .96); --dg-thin: rgba(var(--ink-dark-rgb), .8); --dg-box: rgba(var(--ink-dark-rgb), .84);
+}
+.sx--projects .pj-chalk[data-bright] .dg .dg-l { stroke-width: 1.4; }
+.sx--projects .pj-chalk[data-bright] .dg .dg-t { stroke-width: 1.15; }
+/* a label written inside a box is set in the serif italic, as the notes are: a drawing, not a chip */
+.sx--projects .pj-chalk .dg .dg-b { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
+.sx--projects .pj-chalk .dg .dg-x.dg-b { font-size: calc(14px * var(--dg-k, 1)); }
+.sx--projects .pj-chalk .dg .dg-s.dg-b { font-size: calc(13px * var(--dg-k, 1)); }
+
+/* ---------------------------------------------------------------- the drawings (diagrams.js)
+   Labels are sized in SCREEN px: diagrams.fitFigures() sets --dg-k (viewBox ÷ rendered width). */
+.sx--projects .dg { display: block; width: 100%; height: auto; overflow: visible; }
+.sx--projects .dg .dg-l { fill: none; stroke: var(--dg-line); stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.sx--projects .dg .dg-t { fill: none; stroke: var(--dg-thin); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.sx--projects .dg .dg-a { stroke: var(--dg-accent); }
+.sx--projects .dg .dg-f { fill: var(--dg-fill); }
+.sx--projects .dg .dg-fa { fill: var(--dg-accent); fill-opacity: .55; }
+.sx--projects .dg .dg-d { stroke-dasharray: 3 4; }
+.sx--projects .dg text { stroke: none; font-family: var(--f-sans); }
+.sx--projects .dg .dg-x { fill: var(--dg-ink); font-size: calc(13px * var(--dg-k, 1)); font-weight: 480; }
+.sx--projects .dg .dg-s { fill: var(--dg-soft); font-size: calc(12px * var(--dg-k, 1)); font-weight: 460; }
+.sx--projects .dg .dg-n { fill: var(--dg-soft); font: italic 400 calc(14px * var(--dg-k, 1)) var(--f-serif); }
+.sx--projects .dg .dg-mono { font-family: var(--f-mono); font-size: calc(12px * var(--dg-k, 1)); }
+
+/* ---------------------------------------------------------------- 760–900 px / portrait windows
+   (narrower windows get the list view): one quiet column, the drawing left out. */
+.sx--projects.is-narrow .pj-stage {
+  position: absolute; inset: calc(var(--top) - 12px) 0 0; overflow-y: auto; padding: 0 24px 48px;
+  pointer-events: auto; scrollbar-width: none;
+  background: linear-gradient(rgba(var(--veil-rgb), .0), rgba(var(--veil-rgb), .62) 18%, rgba(var(--veil-rgb), .7));
+}
+.sx--projects.is-narrow .pj-stage > * { position: static !important; width: auto !important; max-width: 40em; }
+.sx--projects.is-narrow .rd-grad, .sx--projects.is-narrow .pj-chalk { display: none; }
+.sx--projects.is-narrow .pj-spread, .sx--projects.is-narrow .pj-sea { color: rgb(var(--ink-rgb)); text-shadow: 0 0 10px rgba(var(--halo-rgb), .5); }
+.sx--projects.is-narrow .pj-spread { --num: 64px; }
+.sx--projects.is-narrow .hz-pools { display: none; }
+.sx--projects.is-narrow .pj-sea { position: static; inset: auto; isolation: auto; pointer-events: inherit; display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+.sx--projects.is-narrow .pj-t { position: static; font-size: 22px !important; opacity: 1; white-space: normal; }
+.sx--projects.is-narrow .pj-tags { position: static; }
+
+/* ---------------------------------------------------------------- reduced motion / Still: 160 ms fades */
+@media (prefers-reduced-motion: reduce) {
+  .sx--projects .pj-t, .sx--projects .pj-open { transition-duration: .16s; }
+}
+html[data-motion="still"] .sx--projects .pj-t, html[data-motion="still"] .sx--projects .pj-open { transition-duration: .16s; }
+
+/* visually hidden (the spread's project title, for assistive tech) */
+.sx--projects .sx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

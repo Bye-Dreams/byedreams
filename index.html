@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jester Yang</title>
+  <meta name="description" content="Jester Yang — CS + Finance at Waterloo. Quant research, software, and digital paintings as Bye Dreams.">
+  <!-- PIPELINE:IMPORTMAP (pipeline-owned). three.js r160 (MIT) is vendored in js/vendor/three/: no third-party
+       origin on the critical path; only the addons the site imports are there (GLTFLoader, BufferGeometryUtils).
+       The import map must stay ABOVE every module script and <link rel="modulepreload">: browsers that do not
+       merge late import maps ignore one that arrives after a module load has started. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./js/vendor/three/build/three.module.min.js",
+      "three/addons/": "./js/vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <!-- UI:META:BEGIN (owned by ui-shell: link previews. og:image is relative: make it absolute
+       (https://<domain>/assets/poster/golden.jpg) when the site's address is known) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Jester Yang">
+  <meta property="og:description" content="Jester Yang — CS + Finance at Waterloo. Quant research, software, and digital paintings as Bye Dreams.">
+  <meta property="og:image" content="https://bye-dreams.github.io/assets/poster/golden.jpg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="A natural rock arch on a beach at golden hour, opening onto the sea and far mountains.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jester Yang">
+  <meta name="twitter:description" content="Jester Yang — CS + Finance at Waterloo. Quant research, software, and digital paintings as Bye Dreams.">
+  <meta name="twitter:image" content="https://bye-dreams.github.io/assets/poster/golden.jpg">
+  <!-- UI:META:END -->
+  <meta name="theme-color" content="#0b0f14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f14'/%3E%3Cpath d='M10 40c6-6 10-6 16 0s10 6 16 0 10-6 12-4' stroke='%237fd6cf' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='42' cy='20' r='7' fill='%23efe8dc'/%3E%3C/svg%3E">
+  <!-- UI:FONTS:BEGIN (owned by the UI module: the self-hosted fonts (@font-face in styles.css §0)
+       and the page version's module, so "View portfolio" opens at once even while the scene loads) -->
+  <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="js/ui/listview.js">
+  <!-- UI:FONTS:END -->
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <!-- UI:SECTION-CSS:BEGIN (owned by the ui system: one stylesheet per section, each owned by that section,
+       scoped under its section root; every file exists, empty until its owner fills it) -->
+  <link rel="stylesheet" href="css/s-experience.css">
+  <link rel="stylesheet" href="css/s-projects.css">
+  <link rel="stylesheet" href="css/s-case.css">
+  <link rel="stylesheet" href="css/s-notes.css">
+  <link rel="stylesheet" href="css/s-article.css">
+  <link rel="stylesheet" href="css/s-art.css">
+  <link rel="stylesheet" href="css/s-painting.css">
+  <link rel="stylesheet" href="css/s-contact.css">
+  <link rel="stylesheet" href="css/s-overview.css">
+  <link rel="stylesheet" href="css/s-phone.css">
+  <!-- UI:SECTION-CSS:END -->
+  <!-- UI:RESTORE:BEGIN (v11z, owned by ui-shell: a page that opens ON a route — a reload, Back / Forward, a deep link).
+       html[data-restore="hold"]: the loader covers every layer and every UI root stays invisible until js/ui/ui.js has
+       the route truly on screen beneath it; "reveal": the loader has faded, the UI fades in; then the attribute goes.
+       html[data-still-world]: the loader shows a world's still (assets/poster/<world>.jpg) full-window, as the world
+       frames itself at 16:9 (cover elsewhere); the progress line only on the Notes still. -->
+  <style>
+    html[data-still-world] .ld-art { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: none; }
+    html[data-still-world] .ld-art > img.ld-poster { object-fit: cover; }
+    html[data-still-world] .ld-art > img.ld-poster { transition: opacity .45s cubic-bezier(.45, 0, .25, 1); }
+    html[data-still-world] .ld-horizon { display: none; }
+    /* (LOADER_STILL 'always': the loading line comes back on the Notes still, drawn along the far valley's ridge
+       between the trees, where the cove's horizon line ran on its drawing) */
+    html[data-still-world="notes"] .ld-horizon { display: block; left: 36.5%; right: 34.5%; top: 67.6%; }
+    html[data-still-world] #loader { background: #000; }   /* (v11 final: no blurred placeholder: black, then the sharp still fades in) */
+    html[data-restore] #loader { z-index: 2147483000; }
+    html[data-restore="hold"] #ui-root > :not(#loader) { opacity: 0 !important; pointer-events: none !important; }
+    html[data-restore="hold"] #site-header, html[data-restore="hold"] .world-back { visibility: hidden; }
+    html[data-restore="reveal"] #ui-root > :not(#loader) { transition: opacity .6s cubic-bezier(.45, 0, .25, 1) !important; }
+  </style>
+  <!-- UI:RESTORE:END -->
+  <!-- PIPELINE:PRELOAD: three.js is preloaded (long before main.js asks for it) only on the 3D paths:
+       the boot script below injects <link rel="modulepreload"> for the sketch / quick intros, never for
+       the list view (phones, narrow windows, ?list=1), which does not build the world. -->
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <!-- UI:BEGIN (owned by ui-shell — js/ui/*.js enhance these roots; see js/ui/ui.js) -->
+  <div id="ui-root">
+    <a class="skip-link" href="?list=1" data-ui="open-list">Skip to the portfolio</a>
+
+    <!-- The intro: the fixed view as a pencil drawing (assets/poster/, tools/make_posters.py). It paints
+         before any script has loaded; js/ui/loader.js then drives it with real progress. -->
+    <div id="loader" role="progressbar" aria-label="Loading the cove" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="ld-art" aria-hidden="true">
+        <div class="ld-washes"><div class="ld-wash w1"></div><div class="ld-wash w2"></div><div class="ld-wash w3"></div></div>
+        <img class="ld-line" alt="" decoding="async" onload="this.classList.add('is-loaded')">
+        <img class="ld-poster" alt="" decoding="async" onload="this.classList.add('is-loaded')">
+        <span class="ld-horizon"><span class="ld-horizon-fill"></span></span>
+      </div>
+    </div>
+
+    <header id="site-header">
+      <a class="site-name" href="./" data-ui="home">Jester Yang</a>
+    </header>
+
+    <div class="ld-foot">
+      <a class="ld-portfolio" href="?list=1" data-ui="open-list">View portfolio<span aria-hidden="true">→</span></a>
+      <p class="ld-note" hidden></p>
+      <button class="ld-sound" type="button" data-ui="sound" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z"/><path class="ld-sound-waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" opacity=".25"/></svg>
+        <span class="ld-sound-label">Sound off</span>
+      </button>
+    </div>
+
+    <div id="labels" aria-hidden="true"></div>
+    <div id="section-root" hidden></div>
+    <div id="ui-popovers"></div>
+    <div id="listview" hidden></div>
+    <div id="sr-live" class="sr-only" aria-live="polite"></div>
+  </div>
+  <script>
+  /* ui-shell boot — runs while the page is parsed, before the first paint and long before three.js
+     arrives. Chooses the intro (sketch | quick | list | poster) and the phase, frames the drawing like
+     the live camera will, points it at its images, and makes "View portfolio" and the sound choice
+     work at once. js/ui/ui.js takes over later. Mirrors main.js isMobile() so both agree on the
+     phone path, and js/interaction/camera.js policy() (lead decision A: the aspect policy and its
+     lens shifts) so the drawing already sits where the live frame will.
+     Watchdog: if js/main.js (or anything it imports, e.g. three.js) fails to load, or no loading
+     progress shows within 12 s, an honest note appears and the page version opens. */
+  (function () {
+    var d = document.documentElement, q, s = {}, ls = null;
+    try { q = new URLSearchParams(location.search); } catch (e) { q = { get: function () { return null; } }; }
+    try { ls = window.localStorage; s = JSON.parse(ls.getItem('grotto:settings') || '{}') || {}; } catch (e) { s = {}; }
+    // the phase the scene opens in (v8: dawn / golden / blue, no daytime): ?clock= (sky-palette.js
+    // phaseOf ranges), ?tod= as a name (env.js TOD_CLOCK; 'day' reads as golden, a v7 'night' as blue)
+    // or a number, else the saved setting, else golden hour. STILL: the poster files of that phase
+    // (each of the three has its own; listview.js STILL_PHASES and loader.js name the same).
+    var clk = parseFloat(q.get('clock'));
+    var todName = String(q.get('tod') || '').trim().toLowerCase().replace(/[-_ ]?hour$/, '');
+    var tod = parseFloat(q.get('tod'));
+    var NAMED = { day: 'golden', golden: 'golden', blue: 'blue', night: 'blue', dawn: 'dawn' };
+    var phase = isFinite(clk) ? (function (c) { c = c - Math.floor(c); return c < 0.1 ? 'dawn' : c < 0.658 ? 'golden' : c < 0.905 ? 'blue' : 'dawn'; })(clk)
+      : NAMED[todName] ? NAMED[todName]
+      : isFinite(tod) ? (tod < 0.725 ? 'golden' : 'blue')
+      : NAMED[s.time] ? NAMED[s.time] : 'golden';
+    var STILLS = { dawn: 'dawn', golden: 'golden', blue: 'blue' };
+    var still = STILLS[phase] || 'golden';
+    var mf = q.get('mobile');
+    var mobile = mf === '1' || (mf !== '0' && matchMedia('(pointer: coarse)').matches && Math.max(screen.width || 0, screen.height || 0) < 1100);
+    var visited = false; try { visited = !!(ls && ls.getItem('grotto:visited')); } catch (e) { /* private mode */ }
+    // v11 cove variant (js/env.js mirrors this: ?cove= wins, else site.cove in js/content.js). COVE_DEFAULT
+    // must equal site.cove. The painted cove's posters, pencil drawing and washes live in
+    // assets/poster/painted/ (tools/cove_painted_posters.py); PAINTED_SKETCH = false would open its first
+    // visit on the quick intro instead of the drawing.
+    var COVE_DEFAULT = 'classic', PAINTED_SKETCH = true;
+    var cove = q.get('cove') === 'classic' || q.get('cove') === 'painted' || q.get('cove') === 'plate' ? q.get('cove') : COVE_DEFAULT;
+    var mode = q.get('poster') === '1' ? 'poster'
+      : (mobile || q.get('list') === '1' || innerWidth < 760) ? 'list'
+      : (visited || q.get('autostart') === '1' || /^#[a-z]/.test(location.hash) || (cove === 'painted' && !PAINTED_SKETCH)) ? 'quick' : 'sketch';
+    // v11z (owner: "when the user refreshes … stay in the current page, … every component is hidden until the loading
+    // is done … when loading, can we use a still version of the Notes screen"): a page that opens ON a route (a
+    // reload, Back / Forward or a deep link: a section's #hash, or a reloaded Overview / Resume) holds every UI layer
+    // hidden under the loader (html[data-restore="hold"], UI:RESTORE above) until js/ui/ui.js has the route on screen
+    // beneath it. A world's address shows THAT world's still (assets/poster/<world>.jpg, tools/make_posters.py)
+    // full-window instead of the cove's poster. A reloaded ?list=1 on a desktop opens over the live scene (the cove
+    // loads behind it) instead of the scene-less page; a cold ?list=1 link stays the quick page.
+    // LOADER_STILL: 'always' (owner 2026-11-23: "no matter which part of the site we load first, it will always be
+    // loading animation + still of the Notes section") = every 3D page load (the cove, any section's address, a
+    // first visit) shows the Notes still under the loader; 'world' = only a world's own address shows its still;
+    // 'notes' = a world's address shows its still, the home cove's loader the Notes still.
+    var LOADER_STILL = 'always';
+    var WORLD_STILLS = { notes: '#1f263d', contact: '#333b54', experience: '#263761' };   // the worlds with a still (v11 final: the loader stays black until it is in, no blurred placeholder)
+    var navType = ''; try { var nav = performance.getEntriesByType('navigation')[0]; navType = (nav && nav.type) || ''; } catch (e) { /* older browser */ }
+    var hm = /^#([a-z]+)(?:\/|$)/.exec(location.hash || '');
+    var restore = '', stillWorld = '';
+    if (mode === 'list' && q.get('list') === '1' && !mobile && innerWidth >= 760 && (navType === 'reload' || navType === 'back_forward')) { mode = 'quick'; restore = 'list'; }
+    var restoreWorld = '';
+    if ((mode === 'sketch' || mode === 'quick') && hm) { restore = restore || 'section'; if (WORLD_STILLS.hasOwnProperty(hm[1])) stillWorld = restoreWorld = hm[1]; }
+    else if ((mode === 'sketch' || mode === 'quick') && !restore && LOADER_STILL === 'notes') { stillWorld = 'notes'; mode = 'quick'; }
+    if ((mode === 'sketch' || mode === 'quick') && LOADER_STILL === 'always') { stillWorld = 'notes'; mode = 'quick'; }
+    if ((cove === 'painted' || cove === 'classic') && mode !== 'list' && !isFinite(clk) && !NAMED[todName] && !isFinite(tod)) { phase = 'blue'; still = 'blue'; }   // v11b: the built painted cove is blue hour only; v11h: the classic cove too (the phone page is unchanged)
+    if (restore) d.setAttribute('data-restore', 'hold');
+    if (restore && restoreWorld) d.setAttribute('data-restore-world', restoreWorld);   // (the world being restored, whatever still shows)
+    if (stillWorld) d.setAttribute('data-still-world', stillWorld);
+    d.setAttribute('data-intro', mode);
+    d.setAttribute('data-cove', cove);
+    d.setAttribute('data-phase', phase);
+    d.setAttribute('data-stage', 'loading');
+    // Only a page that will build the 3D world preloads three.js (see PIPELINE:PRELOAD above).
+    if (mode === 'sketch' || mode === 'quick') {
+      var pre = document.createElement('link');
+      pre.rel = 'modulepreload';
+      pre.href = 'js/vendor/three/build/three.module.min.js';
+      document.head.appendChild(pre);
+    }
+    var base = cove === 'painted' ? 'assets/poster/painted/' : cove === 'plate' ? 'assets/poster/plate/' : 'assets/poster/', $ = function (sel) { return document.querySelector(sel); };
+    if (mode === 'sketch') {
+      $('.ld-line').src = base + 'line.webp';
+      $('#loader').style.setProperty('--ld-wash', 'url(' + base + still + '-wash.webp)');
+    } else if (mode === 'quick' && stillWorld) {
+      // (v11 final: no blurred low-res placeholder, the owner is sensitive to blur: the loader is black until the
+      //  sharp still has loaded, and it fades in over it)
+      $('.ld-poster').src = 'assets/poster/' + stillWorld + '.jpg';
+    } else if (mode === 'quick') {
+      $('.ld-poster').src = base + still + '.jpg';   // (no blurred placeholder: black, then the sharp poster fades in)
+    }
+    // Where the 16:9 reference frame (the drawing) lies in this window — camera.js policy() →
+    // env.view.refRect; js/ui/loader.js uses the real refRect once the camera module has published it.
+    function frame() {
+      var art = $('.ld-art');
+      if (!art || art.dataset.framed) return;
+      var W = innerWidth, H = Math.max(1, innerHeight), a = W / H, t0 = 0.46631, h0 = t0 * 16 / 9, tv, ox = 0, oy = 0;
+      if (a < 1.34) {
+        tv = h0 / 1.34;
+        var cx = 0.5 + 0.03 * Math.min(1, Math.max(0, (1 - tv * a / h0) / 0.3));
+        ox = (2 * cx - 1) * h0 / (tv * a);
+      } else if (a <= 16 / 9) tv = h0 / a;
+      else { tv = Math.max(h0 / Math.min(a, 2.4), 0.41421); oy = 0.9 * (t0 / tv - 1); }
+      var rx = h0 / (tv * a), ry = t0 / tv, st = art.style;
+      st.setProperty('--pw', (rx * W).toFixed(1) + 'px');
+      st.setProperty('--ph', (ry * H).toFixed(1) + 'px');
+      st.setProperty('--pl', (0.5 * (1 - rx - ox) * W).toFixed(1) + 'px');
+      st.setProperty('--pt', (0.5 * (1 - ry + oy) * H).toFixed(1) + 'px');
+    }
+    frame();
+    addEventListener('resize', frame);
+    // "View portfolio" and the skip link open the list view in place (no reload, no three.js needed),
+    // as a history entry of its own (?list=1) so Back returns to the cove.
+    function openList(e, reason) {
+      if (e) e.preventDefault();
+      import('./js/ui/listview.js').then(function (m) {
+        var lv = m.getListView();
+        if (reason) lv.configure({ fallbackReason: reason });
+        else if (mode === 'sketch' || mode === 'quick') lv.configure({ canClose: true });   // the intro waits behind it
+        else if (mode === 'list' && !mobile) lv.configure({ worldDeferred: true });       // desktop, no scene yet: offers "View the cove"
+        // (v11z: a reloaded Overview / Resume reopens the view it was on: history.state survives the reload)
+        var view = !e && !reason && restore === 'list' && history.state && history.state.lvView === 'resume' ? 'resume' : 'overview';
+        lv.open({ from: e ? 'link' : reason ? 'watchdog' : 'boot', push: !!e, view: view });
+      }).catch(function () { if (q.get('list') !== '1') location.href = '?list=1'; });
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-ui="open-list"]');
+      if (a && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey) openList(e);
+    });
+    if (mode === 'list' || restore === 'list') openList();
+    // Watchdog (last resort: three.js is served from this site).
+    if (mode === 'sketch' || mode === 'quick') {
+      var gaveUp = false;
+      var started = function () {
+        var l = $('#loader');
+        return d.getAttribute('data-stage') === 'live' || (l && +l.getAttribute('aria-valuenow') > 0);
+      };
+      var giveUp = function (reason) {
+        if (gaveUp || (reason === 'slow' && started())) return;
+        gaveUp = true;
+        d.removeAttribute('data-restore');                 // (v11z) the page version must be seen
+        var note = $('.ld-note');
+        if (note) {
+          note.textContent = reason === 'error' ? 'The 3D cove couldn’t load.' : 'The 3D cove is taking a long time to load.';
+          note.hidden = false;
+        }
+        openList(null, reason);
+      };
+      addEventListener('error', function (e) {
+        var t = e.target;
+        // the module script itself or a static import of it failed to fetch …
+        if (t && t.tagName === 'SCRIPT' && /\/js\/main\.js(\?|$)/.test(t.src || '')) giveUp('error');
+        // … or a module of the boot graph does not parse (it never runs, so no progress ever comes)
+        else if (e.error && e.error.name === 'SyntaxError' && /\/js\//.test(e.filename || '') && !started()) giveUp('error');
+      }, true);
+      setTimeout(function () { giveUp('slow'); }, 12000);
+    }
+    // The sound choice before the UI module exists: remembered, applied when the scene arrives.
+    var snd = $('.ld-sound');
+    function paintSound(on) {
+      snd.setAttribute('aria-pressed', on ? 'true' : 'false');
+      $('.ld-sound-label').textContent = on ? 'Sound on' : 'Sound off';
+      $('.ld-sound-waves').setAttribute('opacity', on ? '1' : '.25');
+    }
+    paintSound(!!s.sound);
+    snd.addEventListener('click', function () {
+      if (snd.dataset.live) return;                       // js/ui/ui.js handles it from now on
+      s.sound = !s.sound; paintSound(s.sound);
+      try { ls.setItem('grotto:settings', JSON.stringify(s)); } catch (e) { /* not remembered */ }
+    });
+  })();
+  </script>
+  <noscript>
+    <main class="noscript">
+      <h1>Jester Yang</h1>
+      <p>Computer Science + Finance at the University of Waterloo — quant research, software, and digital paintings as Bye Dreams.</p>
+      <p><a href="mailto:j683yang@uwaterloo.ca">j683yang@uwaterloo.ca</a> · <a href="https://www.instagram.com/bye_dreams/">@bye_dreams</a></p>
+      <p>This site needs JavaScript.</p>
+    </main>
+  </noscript>
+  <!-- UI:END -->
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- The site's cursor (styles.css "Cloud cursor"), HOVER over or near something interactive (buttons, links,
+       nav, the scenes' hotspots, stars, notes, paintings): the same cumulus, now full size (the default one
+       is drawn at 0.9), fully opaque (the default is 80 %), a brighter fill with a faint warm glow around it
+       and a firmer outline, and a small dark pointer nub on its nose whose tip is the hotspot (2, 18), so
+       the change reads at a glance on dark sky and on pale paper alike.
+       Rasterized by Chrome to the PNGs styles.css uses: <name>-32.png (1x) and <name>-64.png (2x). -->
+  <defs>
+    <filter id="s" x="-20%" y="-20%" width="140%" height="170%"><feGaussianBlur stdDeviation="0.9"/></filter>
+    <filter id="g" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="1.3"/></filter>
+    <g id="c">
+      <path d="M2.6 18 C3.8 16.7 5.4 15.5 7.4 14.8 L7.6 21.6 C5.6 21 4 19.6 2.6 18 Z"/>
+      <circle cx="10" cy="16.6" r="4.2"/>
+      <circle cx="15.6" cy="12.4" r="6"/>
+      <circle cx="22.4" cy="13.4" r="5.2"/>
+      <circle cx="26.6" cy="17.6" r="3.8"/>
+      <rect x="7" y="16" width="21" height="5.8" rx="2.9"/>
+    </g>
+  </defs>
+  <use href="#c" fill="#ffe9c4" stroke="#ffe9c4" stroke-width="3.2" stroke-linejoin="round" opacity=".55" filter="url(#g)"/>
+  <use href="#c" transform="translate(0.5 1.4)" fill="#0d0c12" opacity=".3" filter="url(#s)"/>
+  <use href="#c" fill="#17151d" stroke="#17151d" stroke-width="2.8" stroke-linejoin="round"/>
+  <use href="#c" fill="#fffdf8"/>
+  <path d="M12 10.6 C13 8.2 16.4 7.2 18.8 8.6" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
+  <!-- the pointer nub: a small dark wedge on the nose, its tip on the hotspot -->
+  <path d="M2 18 L7.4 15.4 Q8.4 18 7.4 20.6 Z" fill="#17151d" stroke="#17151d" stroke-width=".6" stroke-linejoin="round"/>
+</svg>

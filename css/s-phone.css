@@ -1,0 +1,123 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   s-phone.css — the page version in a narrow window (phones; js/ui/listview.js adds
+   #listview.lv--phone below 760 px). No 3D on a phone (owner 2026-11-19): a still of the cove for
+   the hour is the fixed background (.lv-backdrop), the top of the page a window onto it, and then
+   the Overview's front page on paper in one column (css/s-overview.css: the masthead, Experience,
+   Projects, Notes, the Bye Dreams strip), then the inside pages whose section titles stand on
+   full-width horizon hairlines. Only 'Menu' floats over the still; the name joins it once the
+   paper bar takes over. Links are plain; nothing dismisses on an outside tap.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+#listview.lv--phone { --lv-pad: 24px; background: var(--lv-bg); }
+#listview.lv--phone .lv-slot, #listview.lv--phone .lv-lead { display: none; }
+
+/* ---------------------------------------------------------------- the still behind the page */
+#listview.lv--phone .lv-backdrop {
+  display: block; position: fixed; left: 0; right: 0; top: 0; z-index: 0;
+  height: 100vh; height: 100lvh; overflow: hidden; pointer-events: none;
+  background: #7f98a6 center / cover no-repeat;
+}
+#listview.lv--phone .lv-backdrop[data-phase="golden"] { background-color: #8a7f7a; }
+#listview.lv--phone .lv-backdrop[data-phase="blue"], #listview.lv--phone .lv-backdrop[data-phase="dawn"] { background-color: #0c121c; }
+#listview.lv--phone .lv-backdrop-img {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none;
+  object-fit: cover; object-position: 50% 50%;
+}
+/* the landscape poster: centred on the arch opening, a little larger than the screen, so the
+   window at the top of the page holds the arch's rim, the sky, the far land, the horizon and the sea */
+#listview.lv--phone .lv-backdrop-img.is-landscape { top: -6%; height: 110%; }
+/* the blue hour's still keeps its low moon (left, tools/make_posters.py PHONE_X0): crop from the right only */
+#listview.lv--phone .lv-backdrop[data-phase="blue"] .lv-backdrop-img:not(.is-landscape) { object-position: 0% 50%; }
+/* the window: the page's top, open onto the still; a faint shade under 'Menu', the paper below */
+#listview.lv--phone .lv-poster {
+  display: block; position: relative; z-index: 1; height: clamp(340px, 68svh, 640px); pointer-events: none;
+}
+#listview.lv--phone .lv-poster::before, #listview.lv--phone .lv-poster::after { content: ''; position: absolute; left: 0; right: 0; }
+#listview.lv--phone .lv-poster::before { top: 0; height: 96px; background: linear-gradient(rgb(8 12 16 / .3), rgb(8 12 16 / 0)); }
+#listview.lv--phone .lv-poster::after { bottom: 0; height: 40px; background: linear-gradient(transparent, var(--lv-bg)); }
+#listview.lv--phone .lv-page { z-index: 1; }
+
+/* ---------------------------------------------------------------- the bar: 'Menu' over the still, paper once it has gone */
+#listview.lv--phone .lv-bar {
+  position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between;
+  height: 56px; margin-bottom: -56px; padding: 0 max(20px, env(safe-area-inset-left));
+  background: transparent; color: rgb(250 248 244); border-bottom: 1px solid transparent;
+  text-shadow: 0 1px 8px rgb(0 0 0 / .45);
+  transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+}
+#listview.lv--phone.is-past-poster .lv-bar, #listview.lv--phone.is-menu .lv-bar {
+  background: var(--lv-bg); color: var(--lv-ink); text-shadow: none; border-bottom-color: rgb(var(--lv-ink-rgb) / .14);
+}
+#listview.lv--phone .lv-bar-name {
+  font: 400 19px/1 var(--f-serif); color: inherit; text-decoration: none;
+  opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s linear .3s;
+}
+#listview.lv--phone.is-past-poster .lv-bar-name, #listview.lv--phone.is-menu .lv-bar-name { opacity: 1; visibility: visible; transition: opacity .3s var(--ease); }
+#listview.lv--phone .lv-menu-btn { min-height: 44px; margin-left: auto; padding: 0 2px; font: 500 14px/1 var(--f-sans); color: inherit; }
+/* the music switch beside 'Menu' (the owner's track; on at every visit) */
+#listview.lv--phone .lv-music-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin-left: auto; color: inherit; }
+#listview.lv--phone .lv-music-btn[hidden] { display: none; }
+#listview.lv--phone .lv-music-btn .icon { width: 20px; height: 20px; filter: drop-shadow(0 1px 4px rgb(0 0 0 / .45)); }
+#listview.lv--phone.is-past-poster .lv-music-btn .icon, #listview.lv--phone.is-menu .lv-music-btn .icon { filter: none; }
+#listview.lv--phone .lv-music-btn:not([hidden]) + .lv-menu-btn { margin-left: 10px; }
+
+/* the menu: the sections, each an italic word on a hairline */
+#listview.lv--phone .lv-menu {
+  display: block; position: sticky; top: 56px; z-index: 4; margin-bottom: -100vh; height: 0; overflow: visible;
+}
+#listview.lv--phone .lv-menu[hidden] { display: none; }
+#listview.lv--phone .lv-menu ul {
+  margin: 0; padding: 4px 24px 18px; list-style: none; background: var(--lv-bg);
+  border-bottom: 1px solid rgb(var(--lv-ink-rgb) / .14); box-shadow: 0 18px 30px rgb(0 0 0 / .08);
+}
+#listview.lv--phone .lv-menu a {
+  display: block; padding: 12px 0 8px; border-bottom: 1px solid rgb(var(--lv-ink-rgb) / .14);
+  font: italic 400 24px/1.1 var(--f-serif); color: var(--lv-ink); text-decoration: none;
+}
+
+/* ---------------------------------------------------------------- the front page, in one column */
+#listview.lv--phone .lv-front { min-height: 0; padding: 22px var(--lv-pad) 4px; }
+#listview.lv--phone .lv-front-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+#listview.lv--phone .lv-name { font-size: clamp(40px, 12vw, 50px); }
+#listview.lv--phone .lv-intro { margin-top: 10px; font-size: 18px; }
+#listview.lv--phone .lv-mast .lv-links { margin-top: 14px; gap: 2px 18px; }
+#listview.lv--phone .lv-front .lv-col { margin-top: 30px; }
+#listview.lv--phone .lv-colhead { font-size: 24px; }
+#listview.lv--phone .lv-row { grid-template-columns: 6.6em minmax(0, 1fr); gap: 0 12px; }
+#listview.lv--phone .lv-row--plain { grid-template-columns: minmax(0, 1fr); }
+#listview.lv--phone .lv-row--note { display: flex; }
+/* the Bye Dreams strip: the name and 'All N works' on one line, the works hung on the hairline below */
+#listview.lv--phone .lv-strip { flex-wrap: wrap; gap: 12px 16px; margin-top: 34px; padding-top: 0; }
+#listview.lv--phone .lv-strip-name { font-size: 26px; background: none; }
+#listview.lv--phone .lv-strip-all { margin-left: auto; background: none; padding-left: 0; }
+#listview.lv--phone .lv-strip-works { order: 3; flex: 1 0 100%; gap: 10px; }
+#listview.lv--phone .lv-strip-works li { height: 64px; }
+#listview.lv--phone .lv-strip-line { top: auto; bottom: 32px; }
+
+/* ---------------------------------------------------------------- the inside pages */
+#listview.lv--phone .lv-link { font-size: 14.5px; line-height: 1.9; }
+#listview.lv--phone .lv-sec { padding-top: 44px; }
+#listview.lv--phone .lv-h { margin-bottom: 18px; padding-bottom: 8px; font-size: 26px; }
+#listview.lv--phone .lv-serif { font-size: 17px; line-height: 1.6; }
+#listview.lv--phone .lv-dash { font-size: 16px; }
+#listview.lv--phone .lv-sec h3 { font-size: 20px; }
+#listview.lv--phone .lv-facts div, #listview.lv--phone .lv-skills div { grid-template-columns: 1fr; gap: 0; }
+#listview.lv--phone .lv-facts div + div, #listview.lv--phone .lv-skills div + div { margin-top: 8px; }
+#listview.lv--phone .lv-sec--projects .lv-sec-body { gap: 36px; }
+#listview.lv--phone .lv-metric { font-size: 24px; }
+#listview.lv--phone .lv-art-sig { font-size: 40px; }
+
+/* art: one work after another, edge to edge; images only */
+#listview.lv--phone .lv-art { columns: auto; margin: 0 calc(-1 * var(--lv-pad)); }
+#listview.lv--phone .lv-art li { margin: 0 0 6px; }
+#listview.lv--phone .lv-work { box-shadow: none; cursor: default; }
+
+#listview.lv--phone .lv-contact-head { font-size: 40px; }
+#listview.lv--phone .lv-email { font-size: 25px; }
+#listview.lv--phone .lv-foot { margin-top: 64px; }
+/* the last section can always reach the top of the screen (a #contact link lands on it, not on the page's end) */
+#listview.lv--phone .lv-sec:last-child { min-height: calc(100svh - 150px); }
+
+@media (prefers-reduced-motion: reduce) {
+  #listview.lv--phone .lv-bar, #listview.lv--phone .lv-bar-name { transition: none; }
+}

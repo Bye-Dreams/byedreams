@@ -1,0 +1,109 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Section experiences — the rules every section shares (owned by the ui system). ART_BIBLE §9.
+   Each section's own rules live in css/s-<section>.css, scoped under its root (.sx--<id>); the v6
+   ink set (--i-dark, --i-light, …), the type scale and the utilities (.u-ink, .u-grad, .t-*) are in
+   styles.css §1 / §6. Here: the .sx root (phase tokens set from JS by sections/shared.js applyTone,
+   the zero-specificity resets, focus), the few shared pieces (.sx-nw, .sx-tab, .sx-sr, .sx-link,
+   .sx-veil, .sx-icon, .sx-error), the diagrams' base (sections/diagrams.js) and the markdown
+   renderer's leaf blocks (sections/markdown.js: code, maths, figures).
+   There are no close buttons (router.js: one dismissal model). No letter-spacing anywhere.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ---------------------------------------------------------------- tokens + base */
+.sx {
+  /* phase tokens (defaults = day; JS overrides continuously) */
+  --ink-rgb: 242, 238, 230; --ink-dark-rgb: 30, 36, 39; --accent-rgb: 158, 211, 200; --accent-dark-rgb: 47, 127, 122;
+  --ember-rgb: 158, 211, 200; --veil-rgb: 12, 16, 18; --veil-a: .4; --halo-rgb: 8, 13, 15;
+  --paper-rgb: 238, 232, 220; --paper-ink-rgb: 34, 38, 42; --sky-ink-rgb: 30, 36, 39; --sky-halo-rgb: 236, 242, 246;
+  --dark: 0; --golden: 0; --sky-dark: 1;
+
+  --f-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --f-sans: 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --f-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --ease: cubic-bezier(.22, .7, .12, 1);
+  --ink: rgb(var(--ink-rgb));
+  --ink-soft: rgba(var(--ink-rgb), .8);
+  --ink-faint: rgba(var(--ink-rgb), .66);
+  --hair: rgba(var(--ink-rgb), .3);
+  --accent: rgb(var(--accent-rgb));
+  --ember: rgb(var(--ember-rgb));
+  --halo: 0 0 2px rgba(var(--halo-rgb), .5), 0 0 12px rgba(var(--halo-rgb), .5);
+  --halo-soft: 0 0 10px rgba(var(--halo-rgb), .45);
+  --gutter: clamp(28px, 3.6vw, 68px);
+  --top: max(10vh, 78px);          /* below the shell's header band (ART_BIBLE zone H = 0–7 %) */
+
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ink);
+  font-family: var(--f-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+/* resets carry zero specificity (:where) so every component rule below wins over them */
+:where(.sx) *, :where(.sx) *::before, :where(.sx) *::after { box-sizing: border-box; }
+:where(.sx) :where(a, button, input, [tabindex]:not([tabindex="-1"])) { pointer-events: auto; }
+:where(.sx) :where(h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, pre) { margin: 0; }
+:where(.sx) :where(ul, ol) { padding: 0; list-style: none; }
+:where(.sx) button { font: inherit; color: inherit; text-shadow: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+.sx [tabindex="-1"]:focus, .sx:focus { outline: none; }
+.sx :focus-visible { outline: 2px solid rgb(250, 248, 242); outline-offset: 3px; box-shadow: 0 0 0 3px rgb(18, 22, 24); border-radius: 2px; }   /* two-tone: readable on sky, rock and paper */
+.sx-nw { white-space: nowrap; }
+.sx-tab { font-variant-numeric: tabular-nums; }
+.sx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* shared pieces */
+.sx-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: rgba(var(--accent-rgb), .7); transition: text-decoration-color .3s var(--ease), color .3s var(--ease); }
+.sx-link:hover { text-decoration-color: currentColor; }
+.sx-veil { position: absolute; inset: 0; pointer-events: none; }
+/* The section's localized dimming: a quarter-resolution canvas stretched over the viewport
+   (wall falloff, pools under text, the shore band — see shared.js createVeil). */
+canvas.sx-veil { display: block; width: 100%; height: 100%; }
+.sx-icon { display: block; flex: none; }
+.sx-error { position: absolute; left: var(--gutter); top: var(--top); font: 17px/1.5 var(--f-serif); text-shadow: var(--halo); pointer-events: auto; }
+
+/* ================================================================ DIAGRAMS (shared by Projects + Notes) */
+.dg { display: block; width: 100%; height: auto; overflow: visible;
+  --dg-ink: rgba(var(--ink-rgb), .9); --dg-soft: rgba(var(--ink-rgb), .62); --dg-line: rgba(var(--ink-rgb), .72); --dg-thin: rgba(var(--ink-rgb), .38); --dg-accent: rgb(var(--accent-rgb)); }
+.dg .dg-l { fill: none; stroke: var(--dg-line); stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.dg .dg-t { fill: none; stroke: var(--dg-thin); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.dg .dg-a { stroke: var(--dg-accent); }
+.dg .dg-f { fill: rgba(var(--ink-rgb), .12); }
+.dg .dg-fa { fill: var(--dg-accent); fill-opacity: .55; }
+.dg .dg-d { stroke-dasharray: 3 4; }
+.dg text { stroke: none; font-family: var(--f-sans); }
+.dg .dg-x { fill: var(--dg-ink); font-size: 13px; font-weight: 450; }
+.dg .dg-s { fill: var(--dg-soft); font-size: 11.5px; font-weight: 450; }
+.dg .dg-n { fill: var(--dg-soft); font: italic 400 13px var(--f-serif); }
+.dg .dg-mono { font-family: var(--f-mono); font-size: 12px; }
+
+/* ================================================================ MARKDOWN (sections/markdown.js; the article restyles them in s-article.css) */
+.nts-code { margin: 1.5em 0; padding: 16px 20px; overflow-x: auto; background: rgba(var(--paper-ink-rgb), .055); border-radius: 2px; font: 400 14px/1.6 var(--f-mono); tab-size: 2; }
+.nts-code code { padding: 0; background: none; font: inherit; }
+.nts-code .tk-k { color: rgb(var(--accent-dark-rgb)); }
+.nts-code .tk-s { color: #7a5230; }
+.nts-code .tk-c { color: rgba(var(--paper-ink-rgb), .5); font-style: italic; }
+.nts-code .tk-n { color: #6a4f86; }
+.nts-math--block { margin: 1.4em 0; overflow-x: auto; overflow-y: hidden; text-align: center; }
+.nts-fig { margin: 2.2em 0; }
+.nts-fig .dg { --dg-accent: rgb(var(--accent-dark-rgb)); }
+.nts-fig img { display: block; max-width: 100%; height: auto; }
+.nts-fig figcaption { margin-top: 12px; font: italic 400 15.5px/1.45 var(--f-serif); color: rgba(var(--paper-ink-rgb), .66); }
+
+/* ================================================================ narrow windows (the phone path is the shell's list view) */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .sx { --gutter: 22px; --top: 76px; }
+}
+/* Reduced motion: no transitions at all. (A tiny duration would turn on transition-property: all
+   for every element, and layout code reading a style it just changed would see the old value.) */
+@media (prefers-reduced-motion: reduce) {
+  .sx *, .sx *::before, .sx *::after { transition: none !important; }
+}
+
+/* (final pass) the sections' light ink is the site's one token too (applyTone writes it inline per phase) */
+.sx { --ink-rgb: 236, 230, 220 !important; }

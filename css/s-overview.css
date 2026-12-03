@@ -1,0 +1,486 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   s-overview.css — the page version (js/ui/listview.js): Overview on desktop, and everything the
+   phone page shares with it (the inside pages, the painting viewer). Narrow-window rules live in
+   css/s-phone.css. Scoped under #listview (it wins over the shell's older .lv-* rules in
+   styles.css §8 by specificity).
+   Paper and ink; the blue-hour / dawn paper is dimmer; the OS dark scheme (styles.css) is respected.
+   Every section title stands on a full-width horizon hairline. No pills, numbering, uppercase,
+   letter-spacing or boxes; dates are tabular figures.
+   Two rules outside #listview: while the Overview is open over the live cove, the canvas is slid
+   up under the slot (html.lv-shift) so the slot frames the sea horizon — a compositor transform,
+   nothing re-renders; and the site header is not drawn over the page while it is inert (ui.js
+   makes it inert under the page; a cold ?list=1 has only the static name, no navigation): a header
+   that shows but cannot be clicked is worse than none. If ui.js leaves the full header live, it
+   stands above the page instead (z-index over #listview's 70).
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root { --lv-slot-h: clamp(150px, 21.8vh, 240px); }
+
+/* (owner Part V/W: "no zoom in with that overview, keep the background the same") the live canvas is never moved
+   or scaled under the page: no #scene rule here at all (html.lv-shift only hides the section's own UI) */
+
+/* the header over the page: gone while inert (every way into the Overview looks the same), live and
+   above the page when the shell leaves it usable */
+html.list-open #site-header[inert], html.list-open #site-header:not(:has(.nav-link)) {
+  opacity: 0; visibility: hidden; transition: opacity .24s cubic-bezier(.5, 0, .75, .2), visibility 0s linear .24s;
+}
+html.list-open #site-header:not([inert]):has(.nav-link) { z-index: 75; }
+
+#listview {
+  --lv-pad: clamp(28px, 7vw, 132px);
+  /* the soft inks, strong enough for AA on the golden and the dim paper (≥ 4.6:1) */
+  --lv-2: rgb(var(--lv-ink-rgb) / .8);
+  --lv-3: rgb(var(--lv-ink-rgb) / .74);
+  scroll-padding-top: 24px;
+}
+/* the dim paper: dimmer, so the page does not glare at blue hour or at dawn — light scheme only */
+@media not (prefers-color-scheme: dark) {
+  #listview[data-sky="blue"], #listview[data-sky="dawn"] { --lv-bg: rgb(217 210 196); --lv-accent: #2b5f5b; }
+}
+#listview .lv-page { position: relative; background: var(--lv-bg); min-height: calc(100vh - var(--lv-slot-h)); }
+#listview:not(.lv--wide) .lv-page { min-height: 100vh; }
+
+/* ---------------------------------------------------------------- the slot: the way back */
+#listview.lv--wide { background: transparent; }
+#listview .lv-slot {
+  position: relative; display: block; height: var(--lv-slot-h); overflow: hidden;
+  color: rgb(var(--ink-rgb, 242 238 230)); cursor: default; text-decoration: none;
+}
+#listview .lv-slot::after {     /* a static shade under the header's words, never a bar — only when a live header is there */
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(rgb(var(--veil-rgb, 12 16 18) / .36), rgb(var(--veil-rgb, 12 16 18) / 0) 46%);
+}
+html:has(#site-header:not([inert]):not([hidden]) .nav-link) #listview.lv--wide .lv-slot::after { opacity: 1; }
+
+/* Until the live view is there (a cold ?list=1 never loads the scene; View portfolio during the
+   intro): the hour's sky and sea as flat light, the horizon at 60 % of the slot where the live view
+   puts it. Nothing that could contradict the scene (no still, no landforms). */
+#listview .lv-slot-sky {     /* golden hour unless the hour says otherwise (v7: no daytime) */
+  position: absolute; inset: 0;
+  --sky-hi: #8e8aa6; --sky-lo: #f1c79c; --sea-hi: #c9a58e; --sea-lo: #5d5868; --glow: rgb(255 214 160 / .55); --gx: 58%;
+  background:
+    radial-gradient(60% 90% at var(--gx) 60%, var(--glow), transparent 70%),
+    linear-gradient(var(--sky-hi), var(--sky-lo) 60%, var(--sea-hi) 60%, var(--sea-lo));
+}
+#listview .lv-slot-hz { position: absolute; left: 0; right: 0; top: 60%; height: 1px; background: rgb(255 255 255 / .35); }
+#listview[data-sky="golden"] .lv-slot-sky { --sky-hi: #8e8aa6; --sky-lo: #f1c79c; --sea-hi: #c9a58e; --sea-lo: #5d5868; --glow: rgb(255 214 160 / .55); --gx: 58%; }
+/* blue hour (v8, the dark phase): moonlit indigo-blue, the moon low on the left */
+#listview[data-sky="blue"] .lv-slot-sky { --sky-hi: #0d172c; --sky-lo: #2a3a5c; --sea-hi: #1d2a44; --sea-lo: #0a1020; --glow: rgb(190 208 236 / .14); --gx: 26%; }
+#listview[data-sky="blue"] .lv-slot-hz { background: rgb(200 214 236 / .24); }
+/* dawn (v7): cool blue-grey with a pale peach band at the horizon */
+#listview[data-sky="dawn"] .lv-slot-sky { --sky-hi: #34405a; --sky-lo: #c9a6a2; --sea-hi: #6d7487; --sea-lo: #1c2333; --glow: rgb(244 196 176 / .28); --gx: 30%; }
+#listview[data-sky="dawn"] .lv-slot-hz { background: rgb(236 216 214 / .3); }
+/* blue hour: deep indigo above, a narrow warm residue on the horizon */
+#listview[data-sky="blue"] .lv-slot-sky { --sky-hi: #10142c; --sky-lo: #4a4a72; --sea-hi: #2a2f4c; --sea-lo: #0a0d1a; --glow: rgb(226 160 128 / .2); --gx: 64%; }
+#listview[data-sky="blue"] .lv-slot-hz { background: rgb(214 206 232 / .25); }
+#listview[data-slot="live"] .lv-slot-sky { display: none; }
+#listview .lv-slot-label {
+  position: absolute; right: var(--lv-pad); bottom: 18px; z-index: 1;
+  font: italic 400 16px/1 var(--f-serif); opacity: 0;
+  text-shadow: 0 0 2px rgb(0 0 0 / .7), 0 0 10px rgb(0 0 0 / .55);
+}
+#listview .lv-slot:focus-visible { outline-offset: -4px; }
+#listview .lv-slot:focus-visible .lv-slot-label { opacity: 1; }
+#listview[data-slot="still"] .lv-slot { pointer-events: none; }
+/* the cursor note: where a click on the view goes */
+#listview .lv-cue {
+  position: fixed; left: 0; top: 0; z-index: 6; display: flex; align-items: center; gap: 8px;
+  font: italic 400 15px/1 var(--f-serif); color: rgb(242 238 230); white-space: nowrap; pointer-events: none;
+  text-shadow: 0 0 2px rgb(0 0 0 / .7), 0 0 10px rgb(0 0 0 / .55);
+  opacity: 0; transition: opacity .22s var(--ease);
+}
+#listview .lv-cue.is-on { opacity: 1; }
+#listview .lv-cue-dash { width: 18px; height: 1px; background: currentColor; opacity: .8; }
+
+/* ---------------------------------------------------------------- the front page (broadsheet) */
+#listview .lv-bar, #listview .lv-menu, #listview .lv-poster, #listview .lv-lead, #listview .lv-backdrop { display: none; }
+#listview .lv-front {
+  display: flex; flex-direction: column; min-height: calc(100vh - var(--lv-slot-h));
+  padding: clamp(28px, 4.4vh, 48px) var(--lv-pad) clamp(20px, 3vh, 32px);
+}
+#listview .lv-front-grid {
+  display: grid; grid-template-columns: minmax(300px, 27fr) minmax(0, 26fr) minmax(0, 26fr); gap: 0 clamp(36px, 4vw, 72px);
+  align-items: start;
+}
+#listview .lv-name {
+  margin: 0; font: 300 clamp(56px, 4.75vw, 88px)/1 var(--f-serif); font-variation-settings: 'opsz' 72; color: var(--lv-ink);
+}
+#listview .lv-intro { margin: 14px 0 0; font: italic 400 clamp(19px, 1.32vw, 23px)/1.4 var(--f-serif); max-width: 22em; }
+#listview .lv-role { margin: 12px 0 0; font: 450 14px/1.45 var(--f-sans); color: var(--lv-2); }
+#listview .lv-mast .lv-links { margin-top: 18px; }
+#listview .lv-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; }
+#listview .lv-link {
+  font: 500 14px/1.6 var(--f-sans); color: inherit; text-decoration: underline; text-decoration-thickness: 1px;
+  text-underline-offset: .3em; text-decoration-color: rgb(var(--lv-ink-rgb) / .45); transition: text-decoration-color .2s var(--ease);
+}
+#listview .lv-link:hover { text-decoration-color: currentColor; }
+#listview .lv-link--accent { color: var(--lv-accent); text-decoration-color: currentColor; }
+#listview .lv-link .icon { width: 13px; height: 13px; margin-left: 3px; vertical-align: -1px; }
+#listview .lv-fallback { margin: 16px 0 0; font: 400 14px/1.5 var(--f-sans); color: var(--lv-3); max-width: 32em; }
+
+#listview .lv-colhead { margin: 6px 0 12px; font: italic 400 22px/1 var(--f-serif); }
+#listview .lv-colhead a { color: inherit; text-decoration: none; }
+#listview .lv-colhead--next { margin-top: 26px; }
+#listview .lv-row {
+  display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 0 16px; padding: 10px 0;
+  border-top: 1px solid rgb(var(--lv-ink-rgb) / .13); color: inherit; text-decoration: none;
+}
+#listview .lv-row--plain { grid-template-columns: minmax(0, 1fr); padding: 9px 0; }
+#listview .lv-dates { display: grid; align-content: start; font: 450 12.5px/1.55 var(--f-sans); color: var(--lv-3); font-variant-numeric: tabular-nums lining-nums; }
+#listview .lv-row-main { display: grid; }
+#listview .lv-row-title { font: 400 17px/1.3 var(--f-serif); }
+#listview .lv-row-sub { font: italic 400 14px/1.4 var(--f-serif); color: var(--lv-2); }
+#listview .lv-row-metric { font: italic 400 14.5px/1.4 var(--f-serif); color: var(--lv-accent); }
+#listview .lv-row--note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 8px 0; }
+#listview .lv-row--note .lv-row-title { font-size: 16px; }
+#listview .lv-row-meta { font: 450 12px/1.4 var(--f-sans); color: var(--lv-3); }
+#listview a.lv-row:hover .lv-row-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+
+/* the Bye Dreams strip: images hung on one hairline at the foot of the first screen */
+#listview .lv-strip { position: relative; display: flex; align-items: center; gap: 18px; margin-top: auto; padding-top: 28px; }
+#listview .lv-strip-line { position: absolute; left: 0; right: 0; top: calc(50% + 14px); height: 1px; background: rgb(var(--lv-ink-rgb) / .18); }
+#listview .lv-strip-name { position: relative; font: italic 300 30px/1 var(--f-serif); color: inherit; text-decoration: none; white-space: nowrap; padding-right: 4px; background: var(--lv-bg); }
+#listview .lv-strip-works { position: relative; display: flex; gap: 14px; margin: 0; padding: 0; list-style: none; min-width: 0; overflow: hidden; flex: 1 1 auto; }
+#listview .lv-strip-works li { flex: none; height: clamp(48px, 7.1vh, 72px); aspect-ratio: var(--ar); }
+#listview .lv-strip-all { position: relative; margin-left: auto; white-space: nowrap; background: var(--lv-bg); padding-left: 8px; font-size: 13.5px; }
+
+/* paintings in the page: images only */
+#listview .lv-work { display: block; width: 100%; height: 100%; padding: 0; cursor: zoom-in; background: rgb(var(--lv-ink-rgb) / .07); box-shadow: 0 4px 10px rgb(0 0 0 / .16); }
+#listview .lv-work img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------------------------------------------------------------- the inside pages */
+#listview .lv-inside { padding: 0 var(--lv-pad); }
+#listview .lv-sec { padding: clamp(56px, 9vh, 96px) 0 0; }
+#listview .lv-h {
+  position: relative; margin: 0 0 28px; padding: 0 0 10px; border: 0;
+  font: italic 400 clamp(30px, 2.3vw, 40px)/1.05 var(--f-serif); color: var(--lv-ink);
+}
+#listview .lv-h::after {         /* the horizon: a hairline from edge to edge */
+  content: ''; position: absolute; left: calc(-1 * var(--lv-pad)); right: calc(-1 * var(--lv-pad)); bottom: 0; height: 1px;
+  background: rgb(var(--lv-ink-rgb) / .3);
+}
+#listview .lv-sec-body { max-width: 46rem; }
+#listview .lv-sec--art .lv-sec-body, #listview .lv-sec--projects .lv-sec-body { max-width: none; }
+#listview .lv-sec p { margin: 0 0 14px; }
+#listview .lv-serif { font: 400 18px/1.62 var(--f-serif); }
+#listview .lv-muted { color: var(--lv-2); }
+#listview .lv-tab { font-variant-numeric: tabular-nums lining-nums; }
+#listview .lv-sub { margin: 26px 0 10px; font: italic 400 19px/1.3 var(--f-serif); color: var(--lv-ink); }
+#listview .lv-when { margin: 0 0 4px; font: 450 13px/1.5 var(--f-sans); color: var(--lv-3); }
+#listview .lv-when em { margin-left: 8px; font: italic 400 15px/1 var(--f-serif); color: var(--lv-accent); }
+#listview .lv-sec h3 { margin: 0; font: 400 22px/1.3 var(--f-serif); }
+#listview .lv-org { margin: 2px 0 12px; font: italic 400 16px/1.45 var(--f-serif); color: var(--lv-2); }
+#listview .lv-tags { margin: 8px 0 0; font: 450 13px/1.5 var(--f-sans); color: var(--lv-3); }
+#listview .lv-dash { margin: 0 0 14px; padding: 0; list-style: none; font: 400 16.5px/1.6 var(--f-serif); }
+#listview .lv-dash li { position: relative; padding-left: 18px; margin: 0 0 8px; }
+#listview .lv-dash li::before { content: ''; position: absolute; left: 0; top: .8em; width: 9px; height: 1px; background: var(--lv-3); }
+
+#listview .lv-now { margin-top: 8px; }
+#listview .lv-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 24px 0 0; }
+#listview .lv-facts div { display: grid; grid-template-columns: 9em 1fr; gap: 16px; }
+#listview .lv-facts dt { font: 450 13.5px/1.6 var(--f-sans); color: var(--lv-3); }
+#listview .lv-facts dd { margin: 0; font: 400 16px/1.5 var(--f-serif); }
+
+/* experience: one line down the left, a tick per role */
+#listview .lv-timeline { position: relative; margin: 0; padding: 0 0 0 24px; list-style: none; }
+#listview .lv-timeline::before { content: ''; position: absolute; left: 3px; top: 10px; bottom: 26px; width: 1px; background: rgb(var(--lv-ink-rgb) / .22); }
+#listview .lv-job { position: relative; padding: 0 0 36px; }
+#listview .lv-job::before { content: ''; position: absolute; left: -24px; top: 10px; width: 8px; height: 1px; background: var(--lv-ink); }
+#listview .lv-details { margin: 6px 0 8px; }
+#listview .lv-details summary { cursor: pointer; list-style: none; font: italic 400 16px/1.8 var(--f-serif); color: var(--lv-2); }
+#listview .lv-details summary::-webkit-details-marker { display: none; }
+#listview .lv-details summary::before { content: '+'; display: inline-block; width: 1.1em; font-style: normal; font-family: var(--f-sans); }
+#listview .lv-details[open] summary::before { content: '–'; }
+#listview .lv-details .lv-dash { margin: 6px 0 4px 1.1em; }
+#listview .lv-edu { padding: 4px 0 0 24px; }
+#listview .lv-skills { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 32px 0 0; }
+#listview .lv-skills div { display: grid; grid-template-columns: 9em 1fr; gap: 16px; }
+#listview .lv-skills dt { font: 450 13.5px/1.6 var(--f-sans); color: var(--lv-3); }
+#listview .lv-skills dd { margin: 0; font: 400 15.5px/1.55 var(--f-serif); }
+
+/* projects: two to a row on wide pages, the metric first */
+#listview .lv-sec--projects .lv-sec-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: 40px clamp(36px, 4vw, 72px); }
+#listview .lv-project { padding: 0; border: 0; }
+#listview .lv-metric { margin: 0 0 6px; font: italic 300 clamp(24px, 1.9vw, 30px)/1.15 var(--f-serif); color: var(--lv-accent); }
+#listview .lv-project h3 { margin-bottom: 10px; }
+#listview .lv-links-inline { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+/* art: the name, the way to Instagram, the count, and the works (images only) */
+#listview .lv-art-sig { margin: 0 0 4px; font: italic 300 clamp(40px, 3.6vw, 60px)/1 var(--f-serif); }
+#listview .lv-art-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 0 0 28px; font: 450 13.5px/1.6 var(--f-sans); color: var(--lv-3); }
+#listview .lv-art { columns: 4 15rem; column-gap: 18px; margin: 0; padding: 0; list-style: none; }
+#listview .lv-art li { break-inside: avoid; margin: 0 0 18px; aspect-ratio: var(--ar); }
+
+/* notes */
+#listview .lv-note { padding: 0 0 30px; }
+#listview .lv-note + .lv-note { padding-top: 26px; border-top: 1px solid rgb(var(--lv-ink-rgb) / .13); }
+#listview .lv-note-sub { margin: 2px 0 8px; font: italic 400 18px/1.4 var(--f-serif); color: var(--lv-2); }
+#listview .lv-note-body { margin: 20px 0 8px; font: 400 18px/1.62 var(--f-serif); }
+#listview .lv-note-body h4, #listview .lv-note-body h5, #listview .lv-note-body h6 { margin: 28px 0 8px; font: italic 400 20px/1.3 var(--f-serif); }
+#listview .lv-note-body p, #listview .lv-note-body ul, #listview .lv-note-body ol { margin: 0 0 14px; }
+#listview .lv-note-body ul, #listview .lv-note-body ol { padding-left: 1.2em; }
+#listview .lv-note-body blockquote { margin: 18px 0; padding-left: 16px; border-left: 1px solid var(--lv-accent); font-style: italic; color: var(--lv-2); }
+#listview .lv-note-body code { font: 14px/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace; padding: 1px 4px; border-radius: 3px; background: rgb(var(--lv-ink-rgb) / .07); }
+#listview .lv-note-body pre { overflow-x: auto; padding: 14px 16px; border-radius: 4px; background: rgb(var(--lv-ink-rgb) / .06); }
+#listview .lv-note-body pre code { padding: 0; background: none; }
+#listview .lv-note-body a { color: var(--lv-accent); }
+#listview .lv-read { padding: 10px 0; font: 500 14px/1 var(--f-sans); color: var(--lv-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+
+/* contact: the address is the one large link */
+#listview .lv-contact-head { margin: 0 0 10px; font: 300 clamp(40px, 3.6vw, 60px)/1.05 var(--f-serif); }
+#listview .lv-email {
+  display: inline-block; margin: 6px 0 20px; font: 400 clamp(26px, 2.4vw, 40px)/1.2 var(--f-serif); color: inherit; word-break: break-word;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: rgb(var(--lv-ink-rgb) / .4);
+}
+
+#listview .lv-foot {
+  display: flex; justify-content: space-between; gap: 16px; margin: clamp(72px, 12vh, 120px) var(--lv-pad) 0; padding: 18px 0 calc(28px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgb(var(--lv-ink-rgb) / .2); font: 450 14px/1.4 var(--f-sans); color: var(--lv-3);
+}
+#listview .lv-foot a { color: inherit; }
+#listview .lv-foot-links { display: flex; flex-wrap: wrap; gap: 6px 28px; }
+#listview:not(.lv--wide) .lv-foot-cove { display: none; }      /* phones have no cove behind the page */
+
+/* ---------------------------------------------------------------- one painting (the page's viewer) */
+#listview .lv-viewer {
+  position: fixed; inset: 0; z-index: 5; display: block; width: auto; height: auto; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: none; color: rgb(236 231 222);
+}
+#listview .lv-viewer[hidden] { display: none; }   /* (styles.css's older .lv-viewer:not([open]) rule is for a <dialog>; this one is a div) */
+#listview .lv-v-shade { position: absolute; inset: 0; background: rgb(10 11 13 / .95); }
+#listview .lv-v-frame { position: absolute; box-shadow: 0 30px 80px rgb(0 0 0 / .55); }
+#listview .lv-v-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
+#listview .lv-v-half { position: absolute; top: 0; bottom: 0; z-index: 1; width: 50%; cursor: default; }
+#listview .lv-v-prev { left: 0; }
+#listview .lv-v-next { right: 0; }
+#listview .lv-v-half:focus-visible { outline: 2px solid rgb(250 248 242); outline-offset: -6px; box-shadow: none; }
+#listview .lv-v-back {
+  position: absolute; z-index: 2; left: max(16px, 5.6vw); top: max(14px, env(safe-area-inset-top));
+  padding: 8px 0; font: 500 14px/1.3 var(--f-sans); color: inherit; white-space: nowrap;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; opacity: 0;
+}
+#listview .lv-v-back:focus-visible { opacity: 1; }
+@media (hover: none) { #listview .lv-v-back { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #listview .lv-cue { transition-duration: .16s; }
+}
+
+/* Folded (js/ui/listview.js, owner 2026-11-22): the desktop Overview reads the projects in Notes; the
+   phone site keeps its Projects column and inside page. Both are built; one shows. */
+#listview.lv--folded .lv-unfold { display: none !important; }
+#listview:not(.lv--folded) .lv-fold { display: none !important; }
+#listview.lv--folded .lv-col > .lv-colhead--next:first-child,
+#listview.lv--folded .lv-col > .lv-unfold + .lv-colhead--next { margin-top: 6px; }
+#listview .lv-note--project .lv-note-body { margin-top: 14px; }
+
+/* (owner 2026-11-22) the desktop Overview's fixed way back, lower left (js/ui/listview.js .lv-home): the
+   worlds' 'Back to the cove' on paper — a small paper chip so it reads over text and images; under the
+   painting viewer (z 5); never on the phone page */
+#listview .lv-home { display: none; }
+#listview.lv--wide .lv-home {
+  position: fixed; z-index: 4; left: max(20px, calc(var(--lv-pad) * .45)); bottom: max(18px, 3vh);
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px 9px 11px;
+  font: 450 13.5px/1 var(--f-sans); letter-spacing: .015em; text-decoration: none; white-space: nowrap;
+  color: var(--lv-2); background: var(--lv-bg); border: 1px solid rgb(var(--lv-ink-rgb) / .16); border-radius: 3px;
+  box-shadow: 0 6px 18px -6px rgb(0 0 0 / .28), 0 1px 2px rgb(0 0 0 / .08);
+  transition: color .25s var(--ease);
+}
+#listview.lv--wide .lv-home .icon { width: 1.1em; height: 1.1em; stroke-width: 1.3; transition: transform .4s var(--ease); }
+#listview.lv--wide .lv-home:hover { color: rgb(var(--lv-ink-rgb)); }
+#listview.lv--wide .lv-home:hover .icon { transform: translateX(-3px); }
+#listview.lv--wide .lv-home:focus-visible { outline: 1.5px dotted currentColor; outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- the brief: the simple Overview (Part P)
+   (owner 2026-11-22: "keep it simplified and retain only main information") On the desktop Overview with a
+   cove to go to (#listview.lv--simple, js/ui/listview.js brief()) the page is one calm screen: the name, the
+   intro and role, the résumé and contact links; Experience and Notes as short lists that open the live
+   sections; a few paintings. The broadsheet front page, the inside pages and the foot are not shown there.
+   More air, no rules between rows; the fixed 'Back to the cove' chip keeps the lower left clear. Never on
+   the phone page (lv--simple is wide-only) or the fallback (everything as a page). */
+#listview .lv-brief { display: none; }
+#listview.lv--simple .lv-front, #listview.lv--simple .lv-inside, #listview.lv--simple .lv-foot { display: none; }
+/* (Part R) the slot: a little taller than the broadsheet's lower edge needs, since its foot is the cloud edge */
+/* (Part U) no strip: the scene is the whole page's background; the slot is only a breathing space at the top
+   (still the way back on a click, as before) */
+html:has(#listview.lv--simple) { --lv-slot-h: clamp(56px, 9vh, 120px); }
+/* (owner Part T: "a random appearance of the scroll bar that makes the overview adjust the text ... and then
+   immediately it reverts back") the page rising into place overflowed for a moment, so a scrollbar came and
+   went and the columns reflowed twice. The simple Overview is one screen: it keeps no scrollbar (and so no
+   gutter); a short window still scrolls with the wheel, keys and touch. */
+#listview.lv--simple { scrollbar-width: none; }
+#listview.lv--simple::-webkit-scrollbar { display: none; }
+#listview.lv--simple .lv-brief {
+  display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: calc(100vh - var(--lv-slot-h));
+  width: min(100%, 1760px); margin: 0 auto;
+  padding: clamp(14px, 2.5vh, 48px) var(--lv-pad) clamp(84px, 10.5vh, 116px);
+}
+#listview .lv-b-grid {
+  display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, 1.15fr) minmax(0, .95fr);
+  gap: 48px clamp(48px, 5.2vw, 104px); align-items: start;
+}
+#listview .lv-b-name { margin: 0; white-space: nowrap; font: 300 clamp(56px, 4.6vw, 84px)/1 var(--f-serif); font-variation-settings: 'opsz' 72; color: var(--lv-ink); }
+#listview .lv-b-name:focus, #listview .lv-b-alias:focus, #listview .lv-b-head:focus { outline: none; }   /* (focused only to start the reading order) */
+#listview .lv-b-mast .lv-intro { margin-top: 20px; }
+#listview .lv-b-mast .lv-role { margin-top: 18px; }
+#listview .lv-b-links { margin-top: 30px; gap: 10px 24px; }
+#listview .lv-b-head { margin: 12px 0 20px; font: italic 400 22px/1 var(--f-serif); color: var(--lv-ink); }
+#listview .lv-b-head a { color: inherit; text-decoration: none; }
+#listview .lv-b-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+#listview .lv-b-row { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 0 18px; padding: 6px 0; color: inherit; text-decoration: none; }
+#listview .lv-b-row--note { display: block; padding: 3px 0; }
+#listview .lv-b-title { font: 400 17px/1.3 var(--f-serif); }
+#listview .lv-b-row--note .lv-b-title { font-size: 16.5px; }
+#listview .lv-b-sub { font: italic 400 14px/1.4 var(--f-serif); color: var(--lv-2); }
+#listview a.lv-b-row:hover .lv-b-title, #listview .lv-b-head a:hover {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: rgb(var(--lv-ink-rgb) / .5);
+}
+#listview .lv-brief a:focus-visible { outline: 1.5px dotted currentColor; outline-offset: 4px; border-radius: 1px; box-shadow: none; }
+#listview .lv-brief .lv-work:focus-visible { outline: 1.5px solid var(--lv-ink); outline-offset: 2px; }   /* (inside the strip's 5 px of room) */
+/* a few paintings, images only, and the way to the wall */
+#listview .lv-b-art { display: flex; align-items: center; gap: 24px; margin-top: clamp(36px, 5vh, 80px); }
+#listview .lv-b-alias { margin: 0; font: italic 300 26px/1 var(--f-serif); color: var(--lv-ink); white-space: nowrap; }
+#listview .lv-b-works { display: flex; gap: 14px; margin: -5px; padding: 5px; list-style: none; min-width: 0; overflow: hidden; flex: 0 1 auto; }
+#listview .lv-b-works li { flex: none; height: clamp(56px, 7.6vh, 86px); aspect-ratio: var(--ar); }
+#listview .lv-b-all { white-space: nowrap; font-size: 13.5px; }
+@media (max-width: 1180px) {
+  #listview .lv-b-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #listview .lv-b-mast { grid-column: 1 / -1; }
+}
+
+
+/* (owner Part R: "the Overview should show the best parts of the scenes it had above") the slot frames the
+   finest band of whichever scene is up (html[data-lv-frame], js/ui/listview.js syncShift): a point of the
+   window (the cove: its sea horizon; a world: a share of the window's height, where its fixed framing puts
+   the subject) is brought to a height in the slot. Part T, the owner's own crops (docs/refs/owner/83-86):
+   Notes the band through the big cumulus, the tree line and the top of the meadow; Experience the lit cloud
+   sea with some sky above; Contact the hill crest and its grasses against the clouds; the cove its horizon,
+   moon and mountains. (Part V/W: the scene is no longer moved at all; it stays live, never held.) The section's own words and the shell's marks are not
+   drawn over the view meanwhile (they come back as the page is lowered). */
+html.lv-shift #section-root, html.lv-shift #labels, html.lv-shift #ui-horizon, html.lv-shift .world-back { visibility: hidden; }
+
+/* (owner 2026-11-23: no 'Back to the cove' text over the scene) -- the cursor note over the slot is off; the lower-left chip stays */
+#listview .lv-cue { display: none !important; }
+
+/* (owner Part U: "just use most of the page as background like fully transparent? I don't like the fading")
+   The simple Overview has no paper: the live scene behind is its background (js/ui/listview.js sceneView frames
+   it), and the words are the site's light ink with the worlds' soft veil shadow. A very broad, even darkening
+   (no edge, no band) keeps them readable over bright parts; before the scene is live (a cold ?list=1) the page
+   stands on the night colour instead. The way back, lower left, is light text too. */
+#listview.lv--simple {
+  --lv-ink-rgb: var(--ink-rgb, 247 235 221); --lv-ink: rgb(var(--lv-ink-rgb)); --lv-accent: #a9dccf;
+  --lv-2: rgb(var(--lv-ink-rgb) / .88); --lv-3: rgb(var(--lv-ink-rgb) / .8);
+  color: var(--lv-ink);
+  text-shadow: 0 0 1px rgb(var(--veil-rgb, 12 16 18) / .75), 0 1px 3px rgb(var(--veil-rgb, 12 16 18) / .6), 0 0 14px rgb(var(--veil-rgb, 12 16 18) / .45);
+  background: radial-gradient(140% 110% at 50% 60%, rgb(6 9 16 / .4), rgb(6 9 16 / .28) 55%, rgb(6 9 16 / .2));
+}
+#listview.lv--simple:not([data-slot="live"]) { background-color: #121826; }
+#listview.lv--simple .lv-page { background: none; }
+#listview.lv--simple .lv-slot-sky { display: none; }
+#listview.lv--simple .lv-work { box-shadow: 0 6px 18px rgb(0 0 0 / .35); }
+#listview.lv--simple .lv-work img { text-shadow: none; }
+#listview.lv--wide.lv--simple .lv-home { background: none; border: 0; box-shadow: none; color: var(--lv-2); padding-left: 0; }
+#listview.lv--wide.lv--simple .lv-home:hover { color: var(--lv-ink); }
+
+/* (owner Part V) the Overview's last adjustments on the scene:
+   - "why is resume green?": the Resume is the cream of every link, a little stronger, no colour;
+   - "put the CFM at .. bigger and close to Jester Yang": the role line larger, right under the name;
+   - "the bye_dreams on instagram could be less bright-ish, ... slightly transparent": about 68 % ink;
+   - "experience should have the same lightness as Notes titles, especially the date section";
+   - "something to distinguish between notes, experience": Experience keeps the serif, dates on the left;
+     Notes are a numbered index in the sans, ending in 'More…' (the Notes world; Part W: no kinds). */
+#listview.lv--simple .lv-link--accent { color: var(--lv-ink); text-decoration-color: currentColor; text-decoration-thickness: 1.5px; font-weight: 600; }
+/* (owner Part X: "the CFM stuff smaller and use another font?") the role line in the name's own face, upright, a
+   touch spaced, just under the name */
+#listview.lv--simple .lv-b-mast .lv-role { margin-top: 10px; font: 400 16px/1.35 var(--f-serif); letter-spacing: .03em; color: rgb(var(--lv-ink-rgb) / .9); }
+/* (owner Part X: "Notes and Experience, can you put a line to separate them from the actual content") a hairline
+   under each column's heading, across the column (the paintings' row keeps its name inline: no rule there) */
+#listview.lv--simple .lv-b-head { padding-bottom: 10px; margin-bottom: 16px; border-bottom: 1px solid rgb(var(--lv-ink-rgb) / .38); }
+#listview.lv--simple .lv-b-all { color: rgb(var(--lv-ink-rgb) / .68); text-decoration-color: rgb(var(--lv-ink-rgb) / .3); }
+#listview.lv--simple .lv-b-all:hover { color: rgb(var(--lv-ink-rgb) / .9); }
+#listview.lv--simple #lv-b-experience .lv-dates { color: rgb(var(--lv-ink-rgb) / .9); font-size: 13px; }
+#listview.lv--simple #lv-b-experience .lv-b-title { color: var(--lv-ink); }
+#listview.lv--simple #lv-b-experience .lv-b-sub { color: rgb(var(--lv-ink-rgb) / .9); }
+#listview .lv-b-row--note { display: grid; grid-template-columns: 2.1em minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; padding: 5px 0; }
+#listview .lv-b-row--note .lv-b-title { font: 450 15.5px/1.35 var(--f-sans); letter-spacing: .005em; }
+#listview .lv-b-idx { font: 500 11.5px/1 var(--f-sans); color: rgb(var(--lv-ink-rgb) / .62); }
+#listview .lv-b-row--more .lv-b-title { font: italic 400 16px/1.35 var(--f-serif); color: rgb(var(--lv-ink-rgb) / .82); }
+
+/* (owner Part V: "clicking resume should also do similar to overview now? and then you can also do a downloaded
+   version of the resume on the side, like similar to how you have return back to cove") the resume view: the
+   page centred over the live scene at a reading size; lower left the way back, lower right Download, both
+   light text like the way back. Esc, a click beside the page and Back close it. */
+#listview .lv-resume, #listview .lv-dl { display: none; }
+#listview.lv--resume .lv-brief { display: none; }
+/* (Part W: "resume should fit into one screen and it should be just the texts of the resume", "always ... in one
+   column ... just put it as is", "the exact same format and how it's structured in the resume") the PDF's page as
+   a text layer over the scene: each span where the PDF sets it, in its size, weight and slant, in Times (the
+   PDF's own face), with the PDF's rules; recoloured to the light ink; scaled to the window's height (--u,
+   js/ui/listview.js fitResume). */
+html:has(#listview.lv--resume) { --lv-slot-h: clamp(12px, 2vh, 40px); }     /* less space above: the whole page shows */
+#listview.lv--resume .lv-resume { display: flex; justify-content: center; padding: 0 0 12px; outline: none; }
+#listview .lv-r-page {
+  position: relative; flex: none; width: calc(var(--u, 1px) * var(--pw)); height: calc(var(--u, 1px) * var(--c, 1) * var(--ph));
+  font-family: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif; color: var(--lv-ink);
+}
+#listview .lv-r-s { position: absolute; white-space: pre; line-height: 1; transform: translateY(-.84em); font-weight: 400; }
+#listview .lv-r-s.is-b { font-weight: 700; }
+#listview .lv-r-s.is-i { font-style: italic; }
+#listview .lv-r-s.is-g { transform: translateY(-.88em); }
+#listview .lv-r-rule { position: absolute; background: currentColor; color: var(--lv-ink); opacity: .7; box-shadow: 0 1px 3px rgb(var(--veil-rgb, 12 16 18) / .45); }
+#listview.lv--wide.lv--resume .lv-dl {
+  position: fixed; z-index: 4; right: max(20px, calc(var(--lv-pad) * .45)); bottom: max(18px, 3vh);
+  display: inline-flex; align-items: center; padding: 9px 0;
+  font: 450 13.5px/1 var(--f-sans); letter-spacing: .015em; white-space: nowrap; text-decoration: none; color: var(--lv-2);
+  transition: color .25s var(--ease);
+}
+#listview.lv--wide.lv--resume .lv-dl:hover { color: var(--lv-ink); text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+#listview.lv--wide.lv--resume .lv-dl:focus-visible { outline: 1.5px dotted currentColor; outline-offset: 3px; }
+
+/* (owner Part X: "some are darker some lighter (make it consistent! unless for some smaller content we need
+   slightly darker), and can you add a bit of transparency to the texts and content, you can do it to the arts as
+   well, also please do not change the size/proportion format of my arts") one ink for every word on the
+   Overview and the resume view, a little translucent so the scene breathes through (87 %); one step dimmer
+   (72 %) only for the Notes' small numbers; one underline tint for every link. The paintings at 90 %, each
+   at its own proportions: one height, the width its own (the image's ratio; contain, never cropped). */
+#listview.lv--simple {
+  --lv-t: rgb(var(--lv-ink-rgb) / .86); --lv-t2: rgb(var(--lv-ink-rgb) / .66);
+  --lv-ink: var(--lv-t); --lv-2: var(--lv-t); --lv-3: var(--lv-t); color: var(--lv-t);
+}
+#listview.lv--simple .lv-b-name, #listview.lv--simple .lv-b-mast .lv-role, #listview.lv--simple .lv-b-head,
+#listview.lv--simple .lv-b-alias, #listview.lv--simple .lv-link, #listview.lv--simple .lv-link--accent,
+#listview.lv--simple .lv-b-all, #listview.lv--simple .lv-b-title, #listview.lv--simple .lv-b-row--more .lv-b-title,
+#listview.lv--simple #lv-b-experience .lv-dates, #listview.lv--simple #lv-b-experience .lv-b-sub,
+#listview.lv--simple #lv-b-experience .lv-b-title, #listview.lv--wide.lv--simple .lv-home, #listview.lv--wide.lv--resume .lv-dl { color: var(--lv-t); }
+#listview.lv--simple .lv-b-idx { color: var(--lv-t2); }
+#listview.lv--simple .lv-link, #listview.lv--simple .lv-b-all { text-decoration-color: rgb(var(--lv-ink-rgb) / .42); }
+#listview.lv--simple .lv-link--accent { text-decoration-color: currentColor; }
+#listview.lv--simple .lv-b-works li { aspect-ratio: auto; width: auto; }
+#listview.lv--simple .lv-b-works .lv-work { width: auto; height: 100%; background: none; opacity: .9; }
+#listview.lv--simple .lv-b-works .lv-work img { width: auto; height: 100%; object-fit: contain; }
+
+/* (final pass, owner: italics only where a text needs them; "make it consistent!"; the Instagram link "less
+   bright"; the CFM line "smaller with another font") the desktop Overview's headings, roles, 'Bye Dreams' and
+   'More…' are upright Newsreader (hierarchy by size and opacity); the ink is the site's one token at .86, the
+   small numbers at .66; the role line in Satoshi at the meta step; the Instagram link at .55; the Experience
+   dates on one line ('Jan – Apr 2027'). The resume view's scene a little darker (a broad falloff, no card). */
+#listview.lv--simple .lv-b-head, #listview.lv--simple .lv-b-sub, #listview.lv--simple .lv-b-alias,
+#listview.lv--simple .lv-b-row--more .lv-b-title, #listview.lv--wide .lv-slot-label { font-style: normal; }
+#listview.lv--simple .lv-b-alias { font-weight: 400; }
+#listview.lv--simple .lv-b-mast .lv-role { margin-top: 10px; font: 400 14px/1.4 'Satoshi', var(--f-sans); letter-spacing: .01em; color: var(--lv-t2); }
+#listview.lv--simple .lv-b-all { color: rgb(var(--lv-ink-rgb) / .55); text-decoration-color: rgb(var(--lv-ink-rgb) / .3); }
+#listview.lv--simple #lv-b-experience .lv-b-row { grid-template-columns: 8.6em minmax(0, 1fr); }
+/* (owner, final: "the overview is clunky") the Notes index tight: the small number right beside its title (the
+   Experience rows' date column above had leaked onto it, leaving a wide hole), one line per title where it fits,
+   a calm even rhythm; the links on one line under the role */
+#listview.lv--simple .lv-b-row--note { grid-template-columns: 1.9em minmax(0, 1fr); gap: 0 10px; padding: 6px 0; }
+#listview.lv--simple .lv-b-row--note .lv-b-title { font-size: 15px; line-height: 1.35; }
+#listview.lv--simple .lv-b-row--more { padding-top: 10px; }
+#listview.lv--simple .lv-b-links { display: grid; grid-template-columns: repeat(3, max-content); gap: 12px 22px; }   /* two even rows (3 + 2), never one orphan */
+#listview.lv--simple .lv-b-links li { white-space: nowrap; }
+@media (max-width: 1500px) {
+  #listview.lv--simple #lv-b-experience .lv-b-row { grid-template-columns: 7.4em minmax(0, 1fr); gap: 0 12px; }
+}
+#listview.lv--simple .lv-b-list { gap: 4px; }
+#listview.lv--simple #lv-b-experience .lv-b-dates { white-space: nowrap; }
+#listview.lv--simple.lv--resume { background: radial-gradient(140% 110% at 50% 50%, rgb(6 9 16 / .58), rgb(6 9 16 / .46) 55%, rgb(6 9 16 / .38)); }

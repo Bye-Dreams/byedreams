@@ -1,0 +1,164 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   s-art.css — Art: the wall (js/ui/sections/art.js). Scoped under .sx--art.
+   The held frame of the cove, darkened (no live blur), is the gallery wall; the sea horizon is the
+   hanging line; the works hang centred on it, images only. art.js writes the layout once per
+   resize: --art-hz (horizon y), --art-k (scale of the 1600 × 900 reference), --art-left (the wall
+   text's x), --art-rail-y, --art-frame-l / -r (pillarbox bars), and each work's box inline.
+   Only opacity, transform and clip-path ever animate.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.sx--art {
+  --art-hz: 57.5vh; --art-k: 1; --art-left: 7vw; --art-rail-y: calc(100vh - 50px);
+  --art-frame-l: 0px; --art-frame-r: 0px;
+  /* v11: the scene behind is dimmed slightly, desaturated a little and softened by js/ui/scene-backdrop.js
+     (a share of each scene's own light: art.js BACKDROP); this light flat neutral shade sits on top
+     (--art-shade, set by art.js). The fallback is the v10 value. */
+  --art-shade: calc(.81 - .21 * var(--dark, 0));
+}
+/* without backdrop-filter the shade alone has to do the dimming */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sx--art .art-shade { --art-shade: .5; }
+}
+
+/* the subdued scene: a light flat neutral black (no muddy brown in golden hour), deeper toward the edges */
+.sx--art .art-shade {
+  position: fixed; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(130% 120% at 50% 52%, rgba(6, 7, 9, 0) 55%, rgba(6, 7, 9, .28) 100%),
+    rgba(6, 7, 9, var(--art-shade));
+}
+
+/* the wall's own layers: they fade together under the viewer */
+.sx--art .art-wallgroup { position: fixed; inset: 0; pointer-events: none; }
+
+/* the hanging line: the sea horizon as a hairline, fading out toward the frame's edges */
+.sx--art .art-hz {
+  /* (final pass) the hanging line stays under the wall text only: it no longer runs behind the paintings */
+  position: absolute; left: var(--art-frame-l); width: calc(330px * var(--art-k)); top: var(--art-hz); height: 1px;
+  transform: translateY(-.5px);
+  background: linear-gradient(90deg, rgba(var(--ink-rgb), 0), rgba(var(--ink-rgb), .22) 9%, rgba(var(--ink-rgb), .22) 91%, rgba(var(--ink-rgb), 0));
+}
+/* v11: drawn only where it is the scene's real horizon (the classic cove); elsewhere the works hang on an
+   undrawn eye line (art.js layout, data-hang) */
+[data-hang="eye"] .art-hz, [data-hang="eye"] .art-v-stubs { display: none; }
+
+/* the wall you walk along (scrolled sideways: wheel, drag, keys; no visible scrollbar) */
+.sx--art .art-wall {
+  position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; pointer-events: auto;
+  scrollbar-width: none; overscroll-behavior-x: contain; cursor: default;
+}
+.sx--art .art-wall::-webkit-scrollbar { display: none; }
+.sx--art .art-wall.is-dragging { cursor: grabbing; user-select: none; }
+.sx--art .art-wall.is-dragging .art-work { pointer-events: none; }
+.sx--art .art-track { position: relative; height: 100%; min-width: 100%; }
+
+/* the wall text, standing on the horizon at the left */
+.sx--art .art-title { position: absolute; top: 0; height: 100%; width: calc(330px * var(--art-k)); pointer-events: none; text-shadow: var(--halo); }
+.sx--art .art-title-up { position: absolute; left: 0; bottom: calc(100% - var(--art-hz) + 22px * var(--art-k)); }
+.sx--art .art-title-down { position: absolute; left: 0; top: calc(var(--art-hz) + 16px * var(--art-k)); display: grid; gap: 4px; justify-items: start; }
+.sx--art .art-sig {
+  font: 300 max(46px, calc(66px * var(--art-k)))/1 var(--f-serif); font-variation-settings: 'opsz' 72;
+  color: var(--ink); white-space: nowrap;
+}
+.sx--art .art-insta {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: .35em;
+  font: 450 13.5px/1.6 var(--f-sans); color: var(--ink); text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / calc(100% - 1.3em) 1px no-repeat;
+}
+.sx--art .art-insta:hover { color: rgb(var(--ink-rgb)); background-size: 100% 1px; }
+.sx--art .art-insta .sx-icon { opacity: .8; }
+.sx--art .art-count { font: 450 13.5px/1.6 var(--f-sans); color: rgba(var(--ink-rgb), .7); }
+
+/* the works: hung, not framed; a cast shadow only */
+.sx--art .art-work {
+  position: absolute; display: block; padding: 0; cursor: zoom-in;
+  background: rgba(var(--ink-rgb), .04);
+  /* v11: a close, soft contact shadow (the works hang on the dark, they do not float over the scene) */
+  box-shadow: 0 calc(10px * var(--art-k)) calc(28px * var(--art-k)) rgba(0, 0, 0, .38), 0 1px 4px rgba(0, 0, 0, .3);
+}
+.sx--art .art-work img {
+  display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none;
+  opacity: 0; transition: opacity .6s var(--ease);
+}
+.sx--art .art-work img.is-loaded { opacity: 1; }
+.sx--art .art-work:focus-visible { outline-offset: 5px; }
+
+/* the position rail at the foot: where you are along the wall. v11 Part O: a hairline track with a small
+   cloud for its thumb (the cursor's own art, assets/cursor/frames/m0@2x.png: the cloud's box in that 80 px
+   frame is x 2–64, y 26–59, so the frame is drawn at 41.3 px for a 32 px wide cloud and shifted to it).
+   A press on the rail glides there; dragging the cloud walks the wall (art.js). The hit band is ±14 px. */
+.sx--art .art-rail {
+  position: absolute; left: var(--art-left); right: calc(var(--art-frame-r) + var(--art-left) - var(--art-frame-l));
+  top: var(--art-rail-y); height: 1px; background: rgba(var(--ink-rgb), .2);
+  pointer-events: auto; cursor: default; touch-action: none;
+}
+.sx--art .art-rail::before { content: ''; position: absolute; left: -10px; right: -10px; top: -14px; bottom: -14px; }
+.sx--art .art-rail-cloud {
+  position: absolute; left: 0; top: -8px; width: 32px; height: 17px;
+  background: url('../assets/cursor/frames/m0@2x.png') no-repeat -1.03px -13.4px / 41.3px 41.3px;
+  opacity: .88; will-change: transform;
+  filter: drop-shadow(0 1px 3px rgba(var(--veil-rgb), .45));
+}
+/* it swells a little under the pointer and while dragged (the individual 'scale' property, so the slide's
+   transform, written by art.js, is untouched) */
+.sx--art .art-rail-cloud { transition: scale .35s var(--ease), opacity .35s var(--ease); transform-origin: 50% 60%; }
+.sx--art .art-rail:hover .art-rail-cloud, .sx--art .art-rail.is-dragging .art-rail-cloud { scale: 1.16; opacity: 1; }
+
+/* v11 Part O: the one quiet way out besides a click on empty space, Esc and the header name: a thin ×, no
+   words, at the top right just below the header band, in the light ink with the soft veil halo. On the wall
+   it closes Art; with one painting open it goes back to the wall (art.js). Above the viewer. */
+.sx--art .art-close {
+  position: absolute; z-index: 4; top: calc(var(--top) - 10px); right: calc(var(--art-frame-r) + var(--gutter) - 12px);
+  width: 44px; height: 44px; padding: 0; display: grid; place-items: center;
+  pointer-events: auto; cursor: pointer; background: none; border: 0;
+  color: rgba(var(--ink-rgb), .8);
+  transition: color .25s var(--ease), opacity .5s var(--ease);
+}
+.sx--art .art-close svg {
+  width: clamp(16px, calc(.35vw + 11px), 22px); height: auto; aspect-ratio: 1; overflow: visible;
+  filter: drop-shadow(0 0 1px rgba(var(--veil-rgb), .8)) drop-shadow(0 0 6px rgba(var(--veil-rgb), .6));
+}
+.sx--art .art-close:hover { color: var(--ink); }
+.sx--art .art-close:focus-visible { outline: none; box-shadow: none; color: var(--ink); }
+.sx--art .art-close:focus-visible::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 6px; border-bottom: 1.5px dotted currentColor; }
+
+/* v11 Part O (owner: no guide text in Art): the kit's focus-only 'Back to …' link is not used here (Esc, the ×
+   and the header name leave) */
+.sx--art > .ui-backlink { display: none; }
+
+/* v11 Part O: previous / next painting. Thin line chevrons in the light ink with the header's soft veil
+   halo (as world-back.css 'Back to the cove'): no card, no disc. On the wall they stand on the hanging line
+   at the frame's edges (the viewer's pair: s-painting.css); at either end of the wall the arrow fades and
+   is disabled (the wall does not loop). The hit area is generous (48 × 96); the glyph ~22 × 44 at 1600 wide. */
+.sx--art .art-arrow {
+  position: absolute; top: var(--art-hz); z-index: 2;
+  width: 48px; height: 96px; margin-top: -48px; padding: 0;
+  display: grid; place-items: center;
+  pointer-events: auto; cursor: pointer; background: none; border: 0;
+  color: rgba(var(--ink-rgb), .8);
+  transition: opacity .5s var(--ease), color .25s var(--ease);
+}
+.sx--art .art-arrow--prev { left: calc(var(--art-frame-l) + var(--gutter) - 14px); }
+.sx--art .art-arrow--next { right: calc(var(--art-frame-r) + var(--gutter) - 14px); }
+.sx--art .art-arrow svg {
+  width: clamp(20px, calc(.5vw + 14px), 30px); height: auto; aspect-ratio: 1 / 2; overflow: visible;
+  filter: drop-shadow(0 0 1px rgba(var(--veil-rgb), .8)) drop-shadow(0 0 6px rgba(var(--veil-rgb), .6));
+  transition: transform .4s var(--ease);
+}
+.sx--art .art-arrow:hover { color: var(--ink); }
+.sx--art .art-arrow--prev:hover svg { transform: translateX(-3px); }
+.sx--art .art-arrow--next:hover svg { transform: translateX(3px); }
+.sx--art .art-arrow:disabled { opacity: .16; cursor: default; }
+.sx--art .art-arrow:disabled svg { transform: none; }
+/* keyboard focus: a short dotted line under the chevron in full ink (as the header links), not a box */
+.sx--art .art-arrow:focus-visible { outline: none; box-shadow: none; color: var(--ink); }
+.sx--art .art-arrow:focus-visible::after {
+  content: ''; position: absolute; left: 16px; right: 16px; bottom: 14px; border-bottom: 1.5px dotted currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx--art .art-work img { transition-duration: .16s; }
+  .sx--art .art-arrow, .sx--art .art-arrow svg { transition-duration: .16s; }
+  .sx--art .art-arrow:hover svg { transform: none; }
+  .sx--art .art-rail-cloud { transition-duration: .16s; }
+}

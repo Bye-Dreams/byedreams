@@ -1,0 +1,103 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   css/s-case.css — a project's case study (#projects/<slug>, js/ui/sections/projects.js).
+   Scoped under .sx--projects .cs.
+
+   The sky is the cover (crumb, ~64 px title, the metric in accent italic) in ink chosen from the
+   backdrop; a paper sheet starts exactly on the horizon (its top edge continues the horizon as a
+   hairline that fades out toward the arch walls) and bleeds off the bottom. Inside it an open
+   spread: lede, tags and 'Other projects' left, the drawings right. The whole page scrolls as one
+   (.cs-scroll): the sheet rises over the sky, the cover fades as it passes (projects.js).
+   In the dark (the blue hour) the paper settles toward a dimmer tone (--cs-paper, mixed by --dark, so dawn eases
+   back) so it is not the brightest thing in a dark scene; its ink stays ≥ 9:1 and every soft ink
+   on it is ≥ .8 of the ink (AA on both papers).
+   The scroll column itself lets clicks through (pointer-events: none) so the bare landscape
+   around the sheet stays the 'outside' that goes back to Projects; only its content takes them.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.sx--projects .cs {
+  position: absolute; inset: 0; pointer-events: none;
+  --cs-paper: color-mix(in srgb, rgb(var(--paper-rgb)), rgb(150 143 131) calc(var(--dark, 0) * 30%));
+}
+.sx--projects .cs[hidden] { display: none; }
+
+/* the sea and sand either side of the sheet settle a little darker (static, below the horizon) */
+.sx--projects .cs-veil {
+  position: absolute; left: 0; right: 0; top: var(--hz, 57.5vh); bottom: 0; pointer-events: none;
+  background: linear-gradient(rgba(var(--veil-rgb), .08), rgba(var(--veil-rgb), .3));
+}
+
+.sx--projects .cs-scroll {
+  position: absolute; left: 0; right: 0; bottom: 0; top: 64px;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  pointer-events: none;
+}
+.sx--projects .cs-scroll::-webkit-scrollbar { display: none; }
+.sx--projects .cs-scroll:focus { outline: none; }
+
+/* ---------------------------------------------------------------- the cover (the sky) */
+.sx--projects .cs-cover { position: relative; pointer-events: none; }
+.sx--projects .cs-cover-in {
+  position: absolute; top: 50%; width: min(1040px, 84vw);
+  transform: translate(-50%, -56%);
+  text-align: center;
+}
+/* the radial grad that steadies the large type (static; ink-matched) */
+.sx--projects .cs-cover-in::before {
+  content: ''; position: absolute; inset: -60px -80px; z-index: -1; pointer-events: none; --g: var(--veil-rgb);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(var(--g), var(--grad-a, .38)), rgba(var(--g), calc(var(--grad-a, .38) * .4)) 60%, rgba(var(--g), 0));
+}
+.sx--projects .cs-cover-in[data-ink="dark"]::before { --g: var(--rd-pale); }
+.sx--projects .cs-cover-in > * { width: fit-content; margin-left: auto; margin-right: auto; }
+.sx--projects .cs-crumb {
+  display: inline-block; font: italic 400 17.5px/1.2 var(--f-serif); color: inherit; text-decoration: none;
+  pointer-events: auto; opacity: .92;
+}
+.sx--projects .cs-crumb:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.sx--projects .cs-title { margin: 14px auto 0; max-width: 17ch; font: 300 clamp(44px, 7.1vh, 66px)/1.04 var(--f-serif); text-wrap: balance; }
+.sx--projects .cs-title:focus { outline: none; }
+.sx--projects .cs-metric { margin-top: 16px; font: italic 400 24px/1.2 var(--f-serif); color: rgb(var(--acc)); }
+.sx--projects .cs-cover-in[data-ink="light"] .cs-metric { color: rgb(var(--accent-rgb)); }
+.sx--projects .cs-cover-in[data-ink="dark"] .cs-metric { color: color-mix(in srgb, rgb(var(--accent-dark-rgb)) 82%, rgb(var(--ink-dark-rgb))); }
+
+/* ---------------------------------------------------------------- the sheet (paper) */
+.sx--projects .cs-sheet {
+  position: relative; pointer-events: auto;
+  display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 56fr); gap: 0 clamp(36px, 4vw, 64px); align-content: start;
+  padding: clamp(28px, 4.4vh, 42px) clamp(32px, 4vw, 64px) 88px;
+  background: var(--cs-paper); color: rgb(var(--paper-ink-rgb));
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .18);
+}
+.sx--projects .cs-sheet .dg {
+  --dg-line: rgba(var(--paper-ink-rgb), .78); --dg-thin: rgba(var(--paper-ink-rgb), .42); --dg-ink: rgb(var(--paper-ink-rgb));
+  --dg-soft: rgba(var(--paper-ink-rgb), .84); --dg-accent: var(--rd-pacc); --dg-fill: rgba(var(--paper-ink-rgb), .05);
+}
+.sx--projects .cs-sheet:not(.has-figs) { grid-template-columns: minmax(0, 1fr); max-width: none; }
+.sx--projects .cs-sheet:not(.has-figs) .cs-left { max-width: 40em; }
+/* the horizon, continued as the sheet's top edge and fading toward the arch walls */
+.sx--projects .cs-sheet::before {
+  content: ''; position: absolute; top: -1px; left: -14%; right: -14%; height: 1px; pointer-events: none;
+  --a: calc(.34 - var(--dark, 0) * .14);
+  background: linear-gradient(90deg, transparent, rgba(var(--paper-ink-rgb), var(--a)) 13%, rgba(var(--paper-ink-rgb), var(--a)) 87%, transparent);
+}
+.sx--projects .cs[data-hz="light"] .cs-sheet::before {
+  background: linear-gradient(90deg, transparent, rgba(var(--ink-rgb), .2) 13%, rgba(var(--ink-rgb), .2) 87%, transparent);
+}
+
+.sx--projects .cs-lede { font: 400 19px/1.6 var(--f-serif); text-wrap: pretty; }
+.sx--projects .cs-tags { margin-top: 16px; font: 450 13.5px/1.4 var(--f-sans); color: rgba(var(--paper-ink-rgb), .82); }
+.sx--projects .cs-links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; font: 450 14px/1.4 var(--f-sans); }
+.sx--projects .cs-links a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: var(--rd-pacc); }
+
+.sx--projects .cs-other { margin-top: 34px; padding-top: 14px; border-top: 1px solid rgba(var(--paper-ink-rgb), .16); }
+.sx--projects .cs-other-h { margin-bottom: 8px; font: italic 400 16px/1.2 var(--f-serif); color: rgba(var(--paper-ink-rgb), .82); }
+.sx--projects .cs-other a { display: inline-block; padding: 3px 0; color: inherit; text-decoration: none; }
+.sx--projects .cs-other-t { font: 400 16.5px/1.45 var(--f-serif); }
+.sx--projects .cs-other-m { margin-left: 9px; font: italic 400 14.5px/1.45 var(--f-serif); color: var(--rd-pacc); }
+.sx--projects .cs-other a:hover .cs-other-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: rgba(var(--paper-ink-rgb), .5); }
+
+.sx--projects .cs-right[hidden] { display: none; }
+.sx--projects .cs-fig { margin: 6px 0 34px; }
+
+/* narrower sheets: one column, the drawings under the words */
+.sx--projects .cs.is-single .cs-sheet { grid-template-columns: minmax(0, 1fr); }
+.sx--projects .cs.is-single .cs-right { margin-top: 30px; }

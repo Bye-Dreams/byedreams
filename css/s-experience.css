@@ -1,0 +1,274 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   s-experience.css — Experience (js/ui/sections/experience.js): the constellation on the night above
+   the clouds the world paints (js/worlds/experience.js). Scoped under .sx--experience. --s = window
+   height / 900. v11 Part O: a clear hierarchy — the named stars are the heroes (a crisp warm-white
+   core, a short soft falloff, a slow living pulse each at its own rate; no halo; Part Q: fine diffraction
+   spikes that scintillate, a faint colour per star), the unnamed and loose stars are small quiet points,
+   the lines are trails of star dust (Part Q) a little brighter where they leave a named star; labels are
+   celestial annotations with a tiny leader: the role (serif), the organisation (small tracked capitals),
+   the dates (upright; Part T: no decorative italics). Hover: the star brightens, a shimmer runs along its trails, the rest steps back. Details (one click): the figure eases left, the
+   chosen star brightens, the others recede, its lines draw in toward it and a reading column rises in on
+   the right over a soft darkening of the sky (no panel, no glass); the reverse on the way out. Only
+   opacity / transform / scale / stroke animate.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.sx--experience {
+  --s: 1;
+  --fk: 1;                        /* the figure's scale in details (js) */
+  --xs-ink: 236, 230, 220;        /* the type: the site's one light ink (final pass) */
+  --xs-dim: 196, 194, 216;        /* the quieter type (organisation, dates, kickers): ≥ 7:1 on the night */
+  --xs-star: 255, 249, 238;       /* a named star's core */
+  --xs-warm: 255, 226, 198;       /* its short falloff */
+  --xs-glow: 255, 208, 166;       /* … warmer at its edge */
+  --xs-line: 236, 208, 178;       /* the figure's lines (warm, soft) */
+  --xs-gold: 255, 204, 152;       /* the hover / open warmth (small) */
+  --xs-halo: 0 0 2px rgba(5, 7, 18, .92), 0 0 10px rgba(5, 7, 18, .55);
+  --xs-ease: cubic-bezier(.45, 0, .25, 1);
+  --xs-in: cubic-bezier(.2, .7, .2, 1);       /* the way into details */
+  --xs-out: cubic-bezier(.4, 0, .2, 1);       /* … and back */
+  color: rgb(var(--xs-ink));
+}
+
+/* ---------------------------------------------------------------- the sky catcher: under the figure at rest
+   (an empty-sky click does nothing), over it with the details open (any click outside the column closes) */
+.xs-catch { position: absolute; inset: 0; z-index: 0; pointer-events: auto; }
+.xs-catch.is-over { z-index: 3; }
+
+/* ---------------------------------------------------------------- the figure (eases left in details) */
+.xs-figure { position: absolute; inset: 0; z-index: 1; pointer-events: none; transform-origin: 0 0; transition: transform .56s var(--xs-out); }
+.sx--experience.is-details .xs-figure { transition: transform .62s var(--xs-in); }
+
+/* the lines (Part Q): trails of star dust — a faint hairline under two layers of grains (fine and close, larger
+   and sparse; js GRAIN), coloured by one vertical gradient (cool high up, warmer toward the cloud tops) and a
+   little brighter where they leave a named star */
+.xs-lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.xs-line {
+  fill: none; stroke: rgb(var(--xs-line)); stroke-opacity: .075; stroke-width: .7; stroke-linecap: round;
+  vector-effect: non-scaling-stroke; transition: stroke-opacity .45s ease;
+}
+.xs-line.is-edu { stroke-opacity: .06; }
+.xs-dust, .xs-mgrain, .xs-nearline { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.xs-dust { opacity: .62; transition: opacity .45s ease; }
+.xs-dust--a { stroke-width: 1.15; stroke-dasharray: 0 7; }
+.xs-dust--b { stroke-width: 1.8; stroke-dasharray: 0 17; stroke-dashoffset: -3.5; opacity: .5; }
+.xs-dust.is-edu { opacity: .48; }
+.xs-mgrain { stroke: #fff; }
+.xs-mgrain--a { stroke-width: 2.6; stroke-dasharray: 0 7; }
+.xs-mgrain--b { stroke-width: 3.3; stroke-dasharray: 0 17; stroke-dashoffset: -3.5; }
+.xs-nearline { stroke-width: 1.5; stroke-dasharray: 0 7; opacity: .42; transition: opacity .45s ease; }
+.xs-nearline.is-edu { opacity: .34; }
+/* hover: the star's own trails brighten, the rest of the figure steps back a little */
+.sx--experience.has-hot .xs-dust:not(.is-hot) { opacity: .34; }
+.sx--experience.has-hot .xs-nearline:not(.is-hot) { opacity: .22; }
+.sx--experience.has-hot .xs-line:not(.is-hot) { stroke-opacity: .05; }
+.xs-dust.is-hot { opacity: .95; }
+.xs-nearline.is-hot { opacity: .7; }
+.xs-line.is-hot { stroke-opacity: .16; }
+/* the lit grains (seen only through the dust mask): hover, the star's own segments; details, its whole
+   figure, drawn in toward it */
+.xs-seg { fill: none; stroke: rgb(255, 236, 214); stroke-width: 3.6; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-opacity: 0; transition: stroke-opacity .4s ease; }
+.xs-seg.is-hot { stroke-opacity: .4; }
+.xs-seg.is-on { stroke-opacity: .5; }
+.xs-seg.is-on.is-by { stroke-opacity: .95; }
+.xs-seg.is-edu.is-on { stroke-opacity: .4; }
+.xs-seg.is-edu.is-on.is-by { stroke-opacity: .8; }
+/* details: the resting trails recede under the lit figure */
+.sx--experience.is-details .xs-dust { opacity: .22; }
+.sx--experience.is-details .xs-nearline { opacity: .12; }
+.sx--experience.is-details .xs-line { stroke-opacity: .04; }
+/* the shimmer (hover; role to role in details): a soft head and a fainter tail, through the grains */
+.xs-run { fill: none; stroke: rgb(255, 246, 232); stroke-width: 4.2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-opacity: calc(.95 * var(--a, 1)); }
+.xs-run--tail { stroke-opacity: calc(.42 * var(--a, 1)); }
+
+/* the unnamed stars: small quiet points (secondary) */
+.xs-dots { position: absolute; inset: 0; pointer-events: none; transition: opacity .5s ease; }
+.xs-dot { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; }
+.xs-dot--a { background: radial-gradient(circle, rgba(var(--xs-star), .85) 0, rgba(var(--xs-star), .6) .9px, rgba(var(--xs-warm), .12) 1.7px, rgba(var(--xs-warm), 0) 2.8px); }
+.xs-dot--b { background: radial-gradient(circle, rgba(var(--xs-star), .74) 0, rgba(var(--xs-star), .5) .8px, rgba(var(--xs-warm), .1) 1.5px, rgba(var(--xs-warm), 0) 2.6px); }
+.xs-dot--c { background: radial-gradient(circle, rgba(232, 238, 255, .68) 0, rgba(232, 238, 255, .45) .8px, rgba(214, 226, 255, .08) 1.5px, rgba(214, 226, 255, 0) 2.5px); }
+.xs-dot--loose { opacity: .62; }
+.sx--experience.has-hot .xs-dots { opacity: .8; }
+.sx--experience.is-details .xs-dots { opacity: .42; }
+
+/* the named stars: the heroes */
+.xs-stars { position: absolute; inset: 0; pointer-events: none; }
+.xs-stars:focus { outline: none; }
+.xs-node { position: absolute; width: 0; height: 0; transition: opacity .5s var(--xs-out); }
+/* the button is the star's hit area (32 px around the point); its label is part of it */
+.xs-star {
+  position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; padding: 0; border-radius: 50%;
+  pointer-events: auto; cursor: pointer; color: inherit; background: none;
+}
+.xs-star:focus-visible { outline: none; box-shadow: none; }
+/* the point: a crisp warm-white core and a short soft falloff (no halo, no bloom); the point itself carries
+   the state (scale, opacity), its ::before the light and the living pulse, its ::after the hover warmth */
+.xs-point {
+  position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+  scale: var(--k, 1); transition: scale .45s var(--xs-out), opacity .45s ease;
+}
+.xs-point::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--xs-star), 1) 0, rgba(var(--xs-star), 1) 2.6px, rgba(var(--tint, var(--xs-warm)), .88) 3.7px, rgba(var(--tint, var(--xs-glow)), .36) 6px, rgba(var(--tint, var(--xs-glow)), .11) 9px, rgba(var(--tint, var(--xs-glow)), 0) 12.5px);
+  animation: xs-pulse var(--tw, 5.5s) ease-in-out var(--tw-at, 0s) infinite alternate;
+}
+/* the living pulse: slow, small, each star its own rate and phase */
+@keyframes xs-pulse { from { opacity: 1; transform: scale(1.06); } to { opacity: .84; transform: scale(.94); } }
+.sx--experience.is-still .xs-point::before { animation: none; }
+/* a small warmth under the point on hover / open (inside its own falloff) */
+.xs-point::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(var(--xs-gold), .5) 0, rgba(var(--xs-gold), .2) 4px, rgba(var(--xs-gold), 0) 10px);
+  transition: opacity .4s ease;
+}
+/* the diffraction spikes: four fine tapered rays in the star's own colour (aligned, as through one lens),
+   scintillating slowly at their own rate; longer on hover and open */
+.xs-spikes { position: absolute; inset: 0; pointer-events: none; transition: scale .5s var(--xs-out); animation: xs-scint var(--sc, 3.4s) ease-in-out var(--sc-at, 0s) infinite alternate; }
+.xs-spikes::before, .xs-spikes::after { content: ''; position: absolute; left: 50%; top: 50%; }
+.xs-spikes::before {
+  width: 36px; height: 1px; margin: -.5px 0 0 -18px;
+  background: linear-gradient(to right, rgba(var(--tint), 0), rgba(var(--tint), .16) 24%, rgba(255, 250, 242, .78) 50%, rgba(var(--tint), .16) 76%, rgba(var(--tint), 0));
+}
+.xs-spikes::after {
+  width: 1px; height: 36px; margin: -18px 0 0 -.5px;
+  background: linear-gradient(to bottom, rgba(var(--tint), 0), rgba(var(--tint), .16) 24%, rgba(255, 250, 242, .78) 50%, rgba(var(--tint), .16) 76%, rgba(var(--tint), 0));
+}
+@keyframes xs-scint { 0% { opacity: .5; transform: scale(.74); } 45% { opacity: .9; transform: scale(1); } 100% { opacity: .62; transform: scale(.86); } }
+.sx--experience.is-still .xs-spikes { animation: none; opacity: .75; }
+.xs-star:hover .xs-spikes, .xs-node.is-hot .xs-spikes { scale: 1.3; }
+.xs-node.is-open .xs-spikes { scale: 1.45; }
+.sx--experience.has-hot .xs-node:not(.is-hot) .xs-spikes { scale: .85; }
+.xs-star:hover .xs-point, .xs-node.is-hot .xs-point { --k: 1.22; }
+.xs-star:hover .xs-point::after, .xs-node.is-hot .xs-point::after, .xs-node.is-open .xs-point::after { opacity: 1; }
+/* keyboard focus: a fine dotted circle (the focus mark only; never on hover or open) */
+.xs-star:focus-visible::before {
+  content: ''; position: absolute; inset: 2px; border-radius: 50%; border: 1px dotted rgba(var(--xs-ink), .85);
+}
+
+/* the label: the role, then the organisation, then the dates */
+.xs-label {
+  position: absolute; display: block; width: max-content; max-width: min(calc(250px * var(--s)), 16.5vw); text-align: left; text-shadow: var(--xs-halo);
+  transition: opacity .45s var(--xs-out), transform .6s var(--xs-out);
+}
+/* (moving into / out of details only: the open star's label slides to its new place) */
+.sx--experience.is-shifting .xs-label { transition: opacity .45s var(--xs-out), transform .6s var(--xs-out), left .6s var(--xs-out), top .6s var(--xs-out); }
+.xs-node[data-side*="l"] .xs-label { text-align: right; }
+.xs-node[data-side="b"] .xs-label, .xs-node[data-side="t"] .xs-label { text-align: center; }
+.xs-role { display: block; font: 400 calc(19.5px * var(--s))/1.16 var(--f-serif); color: rgba(var(--xs-ink), .95); text-wrap: balance; transition: color .35s ease; }
+.xs-org { display: block; margin-top: calc(6px * var(--s)); font: 500 calc(10.5px * var(--s))/1.35 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--xs-dim)); transition: color .35s ease; }
+.xs-when { display: block; margin-top: calc(3px * var(--s)); font: 400 calc(13px * var(--s))/1.3 var(--f-serif); letter-spacing: .01em; font-variant-numeric: tabular-nums lining-nums; color: rgba(var(--xs-dim), .82); }
+.xs-node--edu .xs-when { margin-top: calc(4px * var(--s)); }
+/* the leader: a tiny hairline from just outside the star toward the label's first line (js leader()) */
+.xs-label::before {
+  content: ''; position: absolute; left: var(--lx, 0px); top: var(--ly, 0px); width: var(--ll, 0px); height: 1px; pointer-events: none;
+  transform-origin: 0 50%; transform: rotate(var(--la, 0rad));
+  background: linear-gradient(to right, rgba(var(--xs-line), .14), rgba(var(--xs-line), .5));
+}
+.xs-node.is-hot .xs-label::before, .xs-node.is-open .xs-label::before { background: linear-gradient(to right, rgba(var(--xs-line), .3), rgba(var(--xs-line), .8)); }
+.xs-star:hover .xs-role, .xs-node.is-hot .xs-role, .xs-node.is-open .xs-role { color: rgb(var(--xs-ink)); }
+.xs-star:hover .xs-org, .xs-node.is-hot .xs-org, .xs-node.is-open .xs-org { color: rgb(var(--xs-ink)); }
+.xs-star:focus-visible .xs-role { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: rgba(var(--xs-ink), .6); }
+/* hover: the others step back a little (≥ 4.5:1 kept) */
+.sx--experience.has-hot .xs-node:not(.is-hot) .xs-label { opacity: .62; }
+.sx--experience.has-hot .xs-node:not(.is-hot) .xs-point { opacity: .7; }
+/* details: the chosen star brightens at its own size (the figure is drawn at --fk), its label at its own
+   size too; the others recede (points dim, labels leave: the column carries the words) */
+.sx--experience.is-details .xs-node.is-open .xs-point { --k: calc(1.34 / var(--fk)); }
+.sx--experience.is-details .xs-node.is-open .xs-point::before { animation-play-state: paused; }
+.sx--experience.is-details .xs-node.is-open .xs-label { transform: scale(calc(1 / var(--fk))); }
+.sx--experience.is-details .xs-node:not(.is-open) .xs-point { opacity: .34; }
+.sx--experience.is-details .xs-node:not(.is-open) .xs-label { opacity: 0; }
+/* the black hole (js/ui/sections/blackhole.js): on the open star, drawn at its own size inside the smaller
+   figure; the star's own point gives way to it while it shows, and comes back as it collapses */
+.xs-bh { position: absolute; left: -78px; top: -78px; width: 156px; height: 156px; pointer-events: none; transform: scale(calc(1 / var(--fk, 1))); transition: transform .6s var(--xs-out), opacity .5s ease; }
+.sx--experience.is-details .xs-bh { transition: transform .62s var(--xs-in), opacity .5s ease; }
+.sx--experience.is-still .xs-bh { opacity: 0; transition: opacity .2s linear; }
+.sx--experience.is-still .xs-bh.is-on { opacity: 1; }
+.xs-node:has(.xs-bh.is-on) .xs-point { opacity: 0; transition: opacity .35s ease; }
+.xs-node[data-side="r"] .xs-label { transform-origin: 0 30%; }
+.xs-node[data-side="l"] .xs-label { transform-origin: 100% 30%; }
+.xs-node[data-side="tr"] .xs-label { transform-origin: 0 100%; }
+.xs-node[data-side="br"] .xs-label { transform-origin: 0 0; }
+.xs-node[data-side="tl"] .xs-label { transform-origin: 100% 100%; }
+.xs-node[data-side="bl"] .xs-label { transform-origin: 100% 0; }
+.xs-node[data-side="t"] .xs-label { transform-origin: 50% 100%; }
+.xs-node[data-side="b"] .xs-label { transform-origin: 50% 0; }
+
+.xs-kicker { font: 500 calc(10.5px * var(--s))/1.3 var(--f-sans); letter-spacing: .18em; text-transform: uppercase; color: rgb(var(--xs-dim)); }
+.xs-meta { margin-top: calc(6px * var(--s)); font: 450 calc(12.5px * var(--s))/1.35 var(--f-sans); font-variant-numeric: tabular-nums; color: rgb(var(--xs-dim)); }
+
+/* ---------------------------------------------------------------- the details: a reading column on the right */
+.xs-shade {
+  --x0: 60vw;
+  position: absolute; top: 0; bottom: 0; right: 0; left: var(--x0); z-index: 0; pointer-events: none; opacity: 0; transition: opacity .45s var(--xs-out);
+  background: linear-gradient(to right, rgba(7, 9, 22, 0), rgba(7, 9, 22, .07) 60px, rgba(7, 9, 22, .2) 120px, rgba(7, 9, 22, .36) 180px, rgba(7, 9, 22, .48) 240px, rgba(7, 9, 22, .55) 300px, rgba(7, 9, 22, .6));
+}
+.sx--experience.is-details .xs-shade { opacity: 1; transition: opacity .6s var(--xs-in); }
+.xs-column {
+  position: absolute; z-index: 4; pointer-events: auto; display: flex; flex-direction: column; padding: 0 calc(10px * var(--s)) 0 calc(30px * var(--s));
+  border-left: 1px solid rgba(var(--xs-dim), .2); text-shadow: 0 0 2px rgba(5, 7, 18, .7);
+}
+/* the body scrolls on its own; its text fades out under the head and above the footer (no hard cut) */
+.xs-col-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(var(--xs-dim), .35) transparent;
+  margin-right: calc(-10px * var(--s)); padding-right: calc(10px * var(--s));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 22px), transparent);
+}
+.xs-col-body { padding-top: 14px; padding-bottom: 20px !important; }
+.xs-work + .xs-work { margin-top: calc(22px * var(--s)); }
+.xs-column[hidden] { display: none; }
+.xs-col-body { max-width: 34em; }
+.xs-col-head { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 34em; padding-top: calc(8px * var(--s)); }
+.xs-close {
+  width: 30px; height: 30px; margin-right: -6px; border-radius: 50%; display: grid; place-items: center;
+  font: 300 24px/1 var(--f-sans); color: rgb(var(--xs-dim)); background: none; cursor: pointer; transition: color .3s ease;
+}
+.xs-close:hover, .xs-close:focus-visible { color: rgb(var(--xs-ink)); outline: none; }
+.xs-close:focus-visible { box-shadow: 0 0 0 1px rgba(var(--xs-ink), .7); }
+.xs-col-title { margin-top: calc(10px * var(--s)); font: 400 calc(34px * var(--s))/1.1 var(--f-serif); letter-spacing: -.008em; text-wrap: balance; color: rgba(var(--xs-ink), .94); }   /* Part T: upright Newsreader Regular */
+.xs-col-title:focus { outline: none; }
+.xs-col-org { margin-top: calc(7px * var(--s)); font: 500 calc(14px * var(--s))/1.35 var(--f-sans); color: rgba(var(--xs-ink), .9); }
+.xs-rule { margin: calc(22px * var(--s)) 0 calc(6px * var(--s)); border: 0; border-top: 1px solid rgba(var(--xs-dim), .24); }
+/* a quiet section rhythm (Part Q): clear air between sections, each title with a short hairline after it */
+.xs-sec { margin-top: calc(36px * var(--s)); }
+.xs-rule + .xs-sec { margin-top: calc(24px * var(--s)); }
+.xs-sec-title { display: flex; align-items: center; gap: 12px; font: 500 calc(10.5px * var(--s))/1.3 var(--f-sans); letter-spacing: .18em; text-transform: uppercase; color: rgb(var(--xs-dim)); }
+.xs-sec-title::after { content: ''; flex: 0 0 28px; height: 1px; background: rgba(var(--xs-dim), .32); }
+/* the reading text in the same cream as the rest of Experience (the site ink token at .86) */
+.xs-sec p, .xs-points { margin-top: calc(12px * var(--s)); font: 400 calc(15px * var(--s))/1.6 var(--f-serif); text-wrap: pretty; color: rgba(var(--xs-ink), .86); }
+.xs-sec p + p { margin-top: calc(10px * var(--s)); }
+.xs-points li { position: relative; padding-left: 1.05em; }
+.xs-points li + li { margin-top: .75em; }
+.xs-points li::before { content: ''; position: absolute; left: .1em; top: .68em; width: 4px; height: 4px; border-radius: 50%; background: rgba(var(--xs-warm), .75); }
+.xs-work-title { margin-top: calc(14px * var(--s)); font: 500 calc(16.5px * var(--s))/1.35 var(--f-serif); color: rgba(var(--xs-ink), .92); }
+.xs-tech { font: 450 calc(13.5px * var(--s))/1.6 var(--f-sans) !important; color: rgba(var(--xs-ink), .86); }
+.xs-sep { color: rgba(var(--xs-dim), .7); }
+.xs-skills { margin-top: calc(8px * var(--s)); font: 450 calc(13px * var(--s))/1.5 var(--f-sans); color: rgb(var(--xs-dim)); }
+.xs-skills div + div { margin-top: .5em; }
+.xs-skills dt { font: 500 calc(15px * var(--s))/1.3 var(--f-serif); color: rgb(var(--xs-ink)); }
+.xs-skills dd { margin: 0; }
+.xs-col-foot {
+  flex: none; display: flex; justify-content: space-between; align-items: center; max-width: 34em;
+  padding: calc(10px * var(--s)) 0 calc(6px * var(--s)); border-top: 1px solid rgba(var(--xs-dim), .18);
+}
+.xs-count { font: 450 calc(12px * var(--s))/1 var(--f-sans); font-variant-numeric: tabular-nums; color: rgb(var(--xs-dim)); }
+.xs-steps { display: flex; gap: 6px; }
+.xs-step { width: 34px; height: 30px; display: grid; place-items: center; font: 400 18px/1 var(--f-sans); color: rgb(var(--xs-dim)); background: none; cursor: pointer; border-radius: 4px; transition: color .3s ease; }
+.xs-step:hover, .xs-step:focus-visible { color: rgb(var(--xs-ink)); outline: none; }
+.xs-step:focus-visible { box-shadow: 0 0 0 1px rgba(var(--xs-ink), .7); }
+
+.sx--experience.is-still :is(.xs-figure, .xs-shade, .xs-label, .xs-point, .xs-node) { transition: none; }
+@media (prefers-reduced-motion: reduce) { .xs-point::before, .xs-spikes { animation: none; } .xs-figure, .xs-shade, .xs-label { transition: none; } }
+
+/* ---------------------------------------------------------------- narrow / portrait windows: one column */
+.xs-list { display: none; }
+.sx--experience.is-column { overflow-y: auto; pointer-events: auto; padding: max(10vh, 84px) var(--gutter) 56px; }
+.sx--experience.is-column :is(.xs-figure, .xs-column, .xs-shade, .xs-catch) { display: none; }
+.sx--experience.is-column .xs-list { display: block; max-width: 620px; text-shadow: var(--xs-halo); }
+.xs-sub { margin-top: 4px; font: 400 18px/1.3 var(--f-serif); color: rgb(var(--xs-ink)); }
+.xs-entry + .xs-entry { margin-top: 30px; }
+.xs-entry-title { margin-top: 4px; font: 400 26px/1.15 var(--f-serif); }
+.xs-entry-list { margin-top: 10px; font: 400 15px/1.5 var(--f-serif); }
+.xs-entry-list li + li { margin-top: .45em; }
+
+/* (final pass, owner: no counts) the details show no 'Experience / 02' kicker and no '02 / 04' */
+.xs-kicker, .xs-count { display: none !important; }

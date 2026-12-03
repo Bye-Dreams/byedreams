@@ -1,0 +1,116 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   css/s-article.css — a note (#notes/<slug>, js/ui/sections/notes.js): the sketchbook flattened
+   to reading height. Scoped under .sx--notes; the book shell is css/s-notes.css.
+
+   Left page — the scholar's margin (it holds still): crumb back to Notes, title, subtitle, meta,
+   the section anchors (the current one marked by a short pencil leader), and 'Also in the
+   sketchbook' 48 px under them (no void between). Soft inks here are ≥ .8 of the paper ink (AA at
+   night on the dimmer paper as well). Right page — the note at 18 / 1.62 (a ~60-character measure), italic section
+   heads, figures (diagrams.js) inline after their heading, a 1 px reading line in the gutter.
+   The markdown renderer (sections/markdown.js) emits the .nts-* hooks styled below.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.sx--notes .nb-book[data-mode="read"] { transform: none; grid-template-columns: var(--l-w, 420px) minmax(0, 1fr); }
+
+/* ---------------------------------------------------------------- the margin (left page) */
+.sx--notes .nb-book[data-mode="read"] .nb-l {
+  padding: clamp(30px, 5vh, 46px) 40px 30px 56px;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+}
+.sx--notes .nb-book[data-mode="read"] .nb-l::-webkit-scrollbar { display: none; }
+.sx--notes .na-margin { display: flex; flex-direction: column; min-height: 100%; }
+.sx--notes .na-crumb { align-self: flex-start; font: italic 400 16px/1.2 var(--f-serif); color: rgba(var(--paper-ink-rgb), .8); text-decoration: none; }
+.sx--notes .na-crumb:hover { color: var(--pink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.sx--notes .na-title { margin: 22px 0 10px; font: 300 clamp(36px, 5.2vh, 48px)/1.06 var(--f-serif); text-wrap: balance; }
+.sx--notes .na-title:focus { outline: none; }
+.sx--notes .na-sub { font: italic 400 19px/1.38 var(--f-serif); color: rgba(var(--paper-ink-rgb), .86); text-wrap: pretty; }
+.sx--notes .na-margin .nb-meta { margin-top: 16px; font-size: 13px; }
+.sx--notes .na-toc { margin: 34px 0 0; font: 450 13.5px/1.3 var(--f-sans); }
+.sx--notes .na-toc a { position: relative; display: block; padding: 6px 0; color: rgba(var(--paper-ink-rgb), .8); text-decoration: none; transition: color .25s var(--ease); }
+.sx--notes .na-toc a:hover { color: var(--pink); }
+.sx--notes .na-toc a::before {
+  content: ''; position: absolute; left: -22px; top: 50%; width: 14px; height: 1px; background: var(--pacc);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform .35s var(--ease);
+}
+.sx--notes .na-toc a.is-on { color: var(--pink); }
+.sx--notes .na-toc a.is-on::before { transform: scaleX(1); }
+.sx--notes .na-also { margin-top: 48px; padding-top: 12px; border-top: 1px solid rgba(var(--paper-ink-rgb), .15); }
+.sx--notes .na-also-h { margin-bottom: 6px; font: italic 400 14.5px/1.2 var(--f-serif); color: rgba(var(--paper-ink-rgb), .82); }
+.sx--notes .na-also a { display: inline-block; padding: 2px 0; font: 400 16.5px/1.45 var(--f-serif); color: inherit; text-decoration: none; }
+.sx--notes .na-also a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: var(--pacc); }
+
+/* ---------------------------------------------------------------- the note (right page) */
+.sx--notes .nb-book[data-mode="read"] .nb-r { padding: 0; }
+.sx--notes .na-scroll {
+  position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  padding: clamp(30px, 5vh, 46px) 64px 30vh 60px;
+}
+.sx--notes .na-scroll::-webkit-scrollbar { display: none; }
+.sx--notes .na-scroll:focus { outline: none; }
+.sx--notes .na-scroll:focus-visible { outline: 2px solid var(--pacc); outline-offset: -8px; }
+.sx--notes .na-body { max-width: 34em; font: 400 18px/1.62 var(--f-serif); hanging-punctuation: first; }
+.sx--notes .na-body > :first-child { margin-top: 0; }
+.sx--notes .na-body p { margin: 0 0 14px; }
+.sx--notes .na-body h3 { margin: 30px 0 8px; font: italic 400 22px/1.25 var(--f-serif); scroll-margin-top: 28px; }
+.sx--notes .na-body h4 { margin: 24px 0 6px; font: italic 400 19px/1.3 var(--f-serif); }
+.sx--notes .na-body strong { font-weight: 600; }
+.sx--notes .na-body a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: var(--pacc); }
+.sx--notes .na-body ul, .sx--notes .na-body ol { margin: 0 0 14px; padding-left: 1.3em; }
+.sx--notes .na-body ul { list-style: disc; }
+.sx--notes .na-body ol { list-style: decimal; }
+.sx--notes .na-body li { margin: 0 0 4px; padding-left: .2em; }
+.sx--notes .na-body li::marker { color: rgba(var(--paper-ink-rgb), .62); }
+.sx--notes .na-body blockquote { margin: 22px 0; padding-left: 18px; border-left: 2px solid var(--pacc); font-style: italic; }
+.sx--notes .na-body blockquote p { margin: 0; }
+.sx--notes .na-body hr { margin: 28px 0; border: 0; border-top: 1px solid rgba(var(--paper-ink-rgb), .16); }
+.sx--notes .na-body code { font-family: var(--f-mono); font-size: .84em; padding: .06em .32em; border-radius: 2px; background: rgba(var(--paper-ink-rgb), .06); }
+.sx--notes .na-body .nts-code { margin: 18px 0 20px; padding: 14px 16px; overflow-x: auto; border-radius: 2px; background: rgba(var(--paper-ink-rgb), .05); font: 400 13.5px/1.6 var(--f-mono); tab-size: 2; }
+.sx--notes .na-body .nts-code code { padding: 0; background: none; font-size: inherit; }
+.sx--notes .na-body .tk-k { color: var(--pacc); }
+.sx--notes .na-body .tk-c { color: rgba(var(--paper-ink-rgb), .74); font-style: italic; }
+.sx--notes .na-body .tk-s, .sx--notes .na-body .tk-n { color: color-mix(in srgb, rgb(var(--paper-ink-rgb)) 70%, #8a4b1c); }
+.sx--notes .na-body .nts-math--block { margin: 16px 0 18px; overflow-x: auto; overflow-y: hidden; text-align: center; }
+.sx--notes .na-body .katex { font-size: 1.04em; }
+.sx--notes .na-body img { display: block; max-width: 100%; height: auto; }
+
+/* figures inline after their heading; their labels are sized in screen px (diagrams.fitFigures) */
+.sx--notes .na-fig, .sx--notes .na-body .nts-fig { margin: 22px 0 26px; }
+.sx--notes .na-body .nts-fig figcaption { margin-top: 8px; font: italic 400 14.5px/1.4 var(--f-serif); color: rgba(var(--paper-ink-rgb), .82); }
+.sx--notes .nb-book .dg {
+  display: block; width: 100%; height: auto; overflow: visible;
+  --dg-line: rgba(var(--paper-ink-rgb), .78); --dg-thin: rgba(var(--paper-ink-rgb), .42); --dg-ink: rgb(var(--paper-ink-rgb));
+  --dg-soft: rgba(var(--paper-ink-rgb), .84); --dg-accent: var(--pacc); --dg-fill: rgba(var(--paper-ink-rgb), .05);
+}
+.sx--notes .nb-book .dg .dg-l { fill: none; stroke: var(--dg-line); stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.sx--notes .nb-book .dg .dg-t { fill: none; stroke: var(--dg-thin); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.sx--notes .nb-book .dg .dg-a { stroke: var(--dg-accent); }
+.sx--notes .nb-book .dg .dg-f { fill: var(--dg-fill); }
+.sx--notes .nb-book .dg .dg-fa { fill: var(--dg-accent); fill-opacity: .55; }
+.sx--notes .nb-book .dg .dg-d { stroke-dasharray: 3 4; }
+.sx--notes .nb-book .dg text { stroke: none; font-family: var(--f-sans); }
+.sx--notes .nb-book .dg .dg-x { fill: var(--dg-ink); font-size: calc(13px * var(--dg-k, 1)); font-weight: 480; }
+.sx--notes .nb-book .dg .dg-s { fill: var(--dg-soft); font-size: calc(12px * var(--dg-k, 1)); font-weight: 460; }
+.sx--notes .nb-book .dg .dg-n { fill: var(--dg-soft); font: italic 400 calc(14px * var(--dg-k, 1)) var(--f-serif); }
+.sx--notes .nb-book .dg .dg-mono { font-family: var(--f-mono); font-size: calc(12px * var(--dg-k, 1)); }
+
+/* the reading line in the gutter (transform only) */
+.sx--notes .na-prog { position: absolute; right: 22px; top: clamp(30px, 5vh, 46px); bottom: 46px; width: 1px; background: rgba(var(--paper-ink-rgb), .12); pointer-events: none; }
+.sx--notes .na-prog-in { position: absolute; inset: 0; background: var(--pacc); transform: scaleY(0); transform-origin: 50% 0; }
+
+/* ---------------------------------------------------------------- narrower windows */
+@media (max-width: 1180px) {
+  .sx--notes .nb-book[data-mode="read"] .nb-l { padding-left: 40px; padding-right: 30px; }
+  .sx--notes .na-scroll { padding-left: 44px; padding-right: 48px; }
+}
+.sx--notes.is-narrow .nb-book[data-mode="read"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.sx--notes.is-narrow .nb-book[data-mode="read"] .nb-l { padding: 22px 28px 6px; overflow: visible; }
+.sx--notes.is-narrow .na-toc, .sx--notes.is-narrow .na-also, .sx--notes.is-narrow .na-sub { display: none; }
+.sx--notes.is-narrow .na-title { margin: 12px 0 4px; font-size: 30px; }
+.sx--notes.is-narrow .na-scroll { padding: 16px 28px 30vh; }
+.sx--notes.is-narrow .na-prog { display: none; }
+
+/* ---------------------------------------------------------------- reduced motion / Still */
+@media (prefers-reduced-motion: reduce) {
+  .sx--notes .na-toc a::before { transition: none; }
+}
+html[data-motion="still"] .sx--notes .na-toc a::before { transition: none; }

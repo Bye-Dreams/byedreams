@@ -1,0 +1,46 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   world-back.css — "← Back to the cove", the shared way home from every world (js/ui/world-back.js,
+   BRIEF_V11 Part E.6). Loaded by that module the first time a world opens (never on the phone page).
+   Lower left, on the site's grid: x = the frame's left edge + --gutter (the x of "Jester Yang"), the
+   baseline on the loader's foot line. Quiet: light ink at 82 % with the header's veil halo, an arrow and
+   a hairline underline that grows on hover (dotted on keyboard focus). Its type follows the viewport (13 px at
+   1600 wide, 15 px at 2560). World owners keep ~210 × 56 px free there (~235 × 62 px at 2560 × 1440).
+   ───────────────────────────────────────────────────────────────────────────── */
+.world-back {
+  position: fixed; z-index: 45;
+  left: calc(var(--frame-l, 0px) + var(--gutter)); bottom: max(22px, 3vh);
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 10px 6px 10px 0; margin-left: -2px;
+  font: 450 clamp(13px, calc(.2vw + 10px), 16px)/1 var(--f-sans); letter-spacing: .015em;   /* 13.2 px at 1600 wide, 15 px at 2560 */
+  color: rgb(var(--ink-rgb) / .8); text-decoration: none; white-space: nowrap;
+  text-shadow: 0 0 1px rgb(var(--veil-rgb) / .8), 0 0 4px rgb(var(--veil-rgb) / .6), 0 0 12px rgb(var(--veil-rgb) / .5), 0 2px 6px rgb(var(--veil-rgb) / .55);
+  opacity: 0; visibility: hidden; transform: translateY(5px); pointer-events: none;
+  transition: opacity .5s var(--ease), transform .7s var(--ease), color .25s var(--ease), visibility 0s linear .5s;
+}
+.world-back.is-on {
+  opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+  transition: opacity .9s var(--ease), transform 1.1s var(--ease), color .25s var(--ease), visibility 0s;
+}
+.world-back .icon {
+  width: 1.15em; height: 1.15em; stroke-width: 1.3;
+  filter: drop-shadow(0 0 4px rgb(var(--veil-rgb) / .7));
+  transition: transform .4s var(--ease);
+}
+.world-back .wb-word { position: relative; padding-bottom: 3px; }
+.world-back .wb-word::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: currentColor; opacity: .6;
+  transform: scaleX(0); transform-origin: left center; transition: transform .45s var(--ease);
+}
+.world-back:hover { color: var(--ink); }
+.world-back:hover .icon { transform: translateX(-3px); }
+.world-back:hover .wb-word::after { transform: scaleX(1); }
+/* keyboard focus: a dotted underline in full ink (as the header links), not a box around the words */
+.world-back:focus-visible { outline: none; box-shadow: none; color: var(--ink); }
+.world-back:focus-visible .wb-word::after { transform: scaleX(1); opacity: .95; height: 0; bottom: -2px; background: none; border-bottom: 1.5px dotted currentColor; }
+.world-back:focus-visible .icon { transform: translateX(-3px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .world-back, .world-back.is-on { transform: none; transition-duration: .16s, 0s, .16s, 0s; }
+}
+html[data-motion="still"] .world-back, html[data-motion="still"] .world-back.is-on { transform: none; transition-duration: .16s, 0s, .16s, 0s; }

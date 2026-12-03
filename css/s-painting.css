@@ -1,0 +1,42 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   s-painting.css — Art: one painting (#art/<id>, js/ui/sections/art.js). Scoped under .sx--art.
+   The wall deepens one more step; the painting is as large as fits (art.js sizes .art-v-frame);
+   its halves are Previous / Next (the cursor note names them), and the wall's thin arrows (s-art.css
+   .art-arrow) stand at the frame's edges on the painting's middle (v11 Part O); everything else is the
+   way back to the wall. No caption, no counter. The horizon survives only as two stubs at
+   the edges of the frame. Resting states live here (.is-viewing); art.js only runs transitions.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.sx--art.is-viewing .art-wallgroup { opacity: 0; pointer-events: none; }
+.sx--art.is-viewing .art-wall { pointer-events: none; }
+
+.sx--art .art-viewer { position: fixed; inset: 0; z-index: 3; pointer-events: auto; cursor: default; }
+/* one step deeper than the wall: ~90 % of the frame's light gone (~80 % in the blue hour) */
+.sx--art .art-v-shade { position: absolute; inset: 0; background: rgba(4, 5, 6, .5); }
+.sx--art .art-v-stubs span {
+  position: absolute; top: var(--art-hz); width: 70px; height: 1px; transform: translateY(-.5px);
+  background: rgba(var(--ink-rgb), .22);
+}
+.sx--art .art-v-stubs span:first-child { left: var(--art-frame-l); background: linear-gradient(90deg, rgba(var(--ink-rgb), .22), rgba(var(--ink-rgb), 0)); }
+.sx--art .art-v-stubs span:last-child { right: var(--art-frame-r); background: linear-gradient(270deg, rgba(var(--ink-rgb), .22), rgba(var(--ink-rgb), 0)); }
+
+.sx--art .art-v-frame { position: absolute; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+.sx--art .art-v-img {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover;
+  -webkit-user-drag: none; user-select: none;
+}
+/* the halves: Previous / Next (the note beside the pointer says which) */
+.sx--art .art-v-half { position: absolute; top: 0; bottom: 0; z-index: 1; width: 50%; cursor: default; }
+.sx--art .art-v-prev { left: 0; }
+.sx--art .art-v-next { right: 0; }
+.sx--art .art-v-half:focus-visible { outline-offset: -6px; }
+/* the arrows (s-art.css .art-arrow): on the painting's middle (art.js centres the frame), in the margin */
+.sx--art .art-v-arrow { top: 50%; }
+
+/* The header steps back to 40 % while one painting is on show (html[data-immersive="dim"], set by
+   art.js); it comes back under the pointer or with keyboard focus. */
+html[data-immersive="dim"] #site-header { opacity: .4; transition: opacity .48s cubic-bezier(.22, .7, .12, 1), color 1.1s cubic-bezier(.22, .7, .12, 1); }
+html[data-immersive="dim"] #site-header:hover, html[data-immersive="dim"] #site-header:focus-within { opacity: 1; }
+
+/* the viewer takes focus on open (programmatic: no ring around the whole screen) */
+.sx--art .art-viewer:focus { outline: none; box-shadow: none; }

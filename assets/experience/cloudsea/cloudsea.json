@@ -1,0 +1,37 @@
+{
+ "layers": {
+  "far": {
+   "top": 0.555,
+   "height": 0.18499999999999994,
+   "period": 4,
+   "px": 2048,
+   "w": 8192,
+   "h": 213,
+   "drift": 0.45,
+   "x0": 1.1,
+   "file": "far.webp"
+  },
+  "mid": {
+   "top": 0.58,
+   "height": 0.37,
+   "period": 3,
+   "px": 2560,
+   "w": 7680,
+   "h": 533,
+   "drift": 1.0,
+   "x0": 0.35,
+   "file": "mid.webp"
+  },
+  "near": {
+   "top": 0.64,
+   "height": 0.68,
+   "period": 3,
+   "px": 2560,
+   "w": 7680,
+   "h": 979,
+   "drift": 1.2,
+   "x0": 0.1,
+   "file": "near.webp"
+  }
+ }
+}
