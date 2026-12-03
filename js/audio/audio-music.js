@@ -72,8 +72,23 @@ const SRC = 'assets/audio/Cove.mp3';
 export const SCENE_TRACKS = {
   cove: [
     { src: SRC, gain: 1, end: 55.5, fadeOut: 6 },                                          // −17.08 LUFS (the reference); own fade, silent from 56 s
+    { src: 'assets/private/audio/Cove - 風の伝説 (風の谷のナウシカ).mp3', gain: 0.979, end: 224, fadeOut: 8 },   // −16.90 LUFS, 224.7 s; a soft −15 dB coda from 215 s
   ],
   classic: [{ src: SRC, gain: 1 }],
+  contact: [
+    { src: 'assets/private/audio/Contact - Geysers and Gullies.mp3', gain: 0.78, end: 180, fadeOut: 7 },     // −14.92 LUFS, 190.7 s; tail −25 dB at 180 s
+    { src: 'assets/private/audio/Contact - Legend of the Wind.mp3', gain: 2.56, end: 43, fadeOut: 8 },       // −25.25 LUFS, 43.3 s; no tail (cut)
+    { src: 'assets/private/audio/Contact - Pure Sky.mp3', gain: 1.62, end: 60.5, fadeOut: 7 },               // −22.32 LUFS, 65.7 s (capped: peak −0.3 dBFS, 1 LU under); tail −25 dB at 60.5 s
+  ],
+  experience: [
+    { src: 'assets/private/audio/Experience - The Waters Above.mp3', gain: 1.75, end: 78.4, fadeOut: 8 },    // −21.94 LUFS, 78.7 s; no tail (cut)
+    { src: 'assets/private/audio/Experience - 苍穹海.mp3', gain: 2.2, end: 88, fadeOut: 8 },                // −23.93 LUFS, 92.9 s; long taper 75-88 s
+  ],
+  notes: [
+    { src: 'assets/private/audio/Notes - Genshin Impact Main Theme.mp3', gain: 0.519, end: 99, fadeOut: 7 },  // −11.39 LUFS, 106.6 s; tail −25 dB at 99 s
+    { src: 'assets/private/audio/Notes - The House At Swamp Bottom.mp3', gain: 4.1, end: 86, fadeOut: 7 },    // −29.33 LUFS, 89.8 s; tail −25 dB at 86 s
+    { src: 'assets/private/audio/Notes - While Cutting Tomatoes.mp3', gain: 1.68, end: 66.5, fadeOut: 7 },    // −21.57 LUFS, 74.0 s; tail −25 dB at 66.5 s
+  ],
 };
 
 const TAPER = 1.5;            // the same slider taper as the ambience (audio-graph.js)
