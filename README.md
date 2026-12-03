@@ -4,7 +4,7 @@ A personal portfolio built as a set of living 3D scenes, with the portfolio laid
 home, and a world for each section (Experience above a sea of clouds at night, Notes in a moonlit meadow under an
 oak, Contact on a windswept hill). Art is a wall of my paintings (as Bye Dreams).
 
-- Site: https://bye-dreams.github.io/
+- Site: https://bye-dreams.github.io/byedreams/
 - Email: j683yang@uwaterloo.ca
 - GitHub: https://github.com/Bye-Dreams
 - LinkedIn: https://www.linkedin.com/in/jester-yang/
