@@ -85,7 +85,7 @@
   --ease: cubic-bezier(.22, .7, .12, 1);       /* entrances (text) */
   --ease-gesture: cubic-bezier(.33, 0, .12, 1); /* spatial gestures: iris, radial, lift, FLIP, book morph */
   --ease-in: cubic-bezier(.5, 0, .75, .2);     /* exits */
-  --dur-reveal: 560ms; --dur-out: 220ms; --dur-dismiss: 260ms; --dur-still: 160ms;
+  --dur-reveal: 760ms; --dur-out: 320ms; --dur-dismiss: 380ms; --dur-still: 160ms;
 
   /* v6 ink set (golden-hour defaults; ui.js blends the phases) */
   --dawn: 0; --blue: 0;
@@ -679,33 +679,28 @@ html[data-intro="film"] .ld-film { display: block; position: absolute; inset: 0;
 /* near-black deep blue at the end */
 .fm-dark { position: absolute; inset: 0; z-index: 110; background: #050a16; opacity: 0; transition: opacity 1.8s var(--soft); will-change: opacity; }
 .ld-film.is-dark .fm-dark { opacity: 1; }
-/* the title block, a little above the middle (reference 10); each line rises into place as it fades in */
+/* the title block (owner 2026-12-03: the name in the Contact title's face, the tagline beneath it, then the line) */
 html[data-intro="film"] .ld-title {
-  display: block; position: absolute; left: 0; right: 0; top: 41%; z-index: 4; text-align: center; color: #eef0f4;
-  pointer-events: none; text-shadow: 0 1px 14px rgb(4 8 20 / .55);
+  display: block; position: absolute; left: 0; right: 0; top: 36%; z-index: 4; text-align: center; color: #eef0f4;
+  pointer-events: none; text-shadow: 0 1px 18px rgb(4 8 20 / .5);
 }
-.ld-title p { margin: 0; opacity: 0; transform: translate3d(0, 6px, 0); will-change: opacity, transform;
-  transition: opacity 2.2s cubic-bezier(.42, 0, .25, 1), transform 2.8s cubic-bezier(.3, 0, .2, 1); }
-.ld-name { font: 400 clamp(22px, 1.6vw, 30px)/1.2 var(--f-serif); letter-spacing: .2em; padding-left: .2em; }
-.ld-tag, .ld-label { position: absolute; left: 0; right: 0; font: italic 400 clamp(14px, .95vw, 17px)/1.4 var(--f-serif); }
-.ld-tag { top: 2.6em; letter-spacing: .12em; padding-left: .12em; }
-.ld-label { top: 3.4em; font-size: clamp(12px, .8vw, 14px); letter-spacing: .24em; padding-left: .24em; }
-.ld-title[data-step] .ld-name,
-.ld-title[data-step="tag"] .ld-tag,
-.ld-title[data-step="bridge"] .ld-label, .ld-title[data-step="waves"] .ld-label { transform: none; }
-.ld-title[data-step] .ld-name { opacity: .95; }
-.ld-title[data-step="tag"] .ld-tag { opacity: .85; }
-.ld-title[data-step="bridge"] .ld-label, .ld-title[data-step="waves"] .ld-label { opacity: .78; }
-.ld-title[data-step="dark"] p { opacity: 0; transform: translate3d(0, -4px, 0); transition-duration: 1.2s; }
-/* the line: its fill and the cloud on its head move by the SAME transform transition, so they stay locked */
-.ld-bar { position: absolute; left: 50%; width: clamp(150px, 11vw, 210px); margin-left: calc(clamp(150px, 11vw, 210px) / -2); top: 7.4em; height: 1px;
-  opacity: 0; transition: opacity 2.2s cubic-bezier(.42, 0, .25, 1); }
-.ld-title[data-step="bridge"] .ld-bar, .ld-title[data-step="waves"] .ld-bar { opacity: 1; }
+.ld-title p { margin: 0; opacity: 0; transform: translate3d(0, 10px, 0); will-change: opacity, transform;
+  transition: opacity 2.4s cubic-bezier(.42, 0, .25, 1), transform 3s cubic-bezier(.3, 0, .2, 1); }
+/* Newsreader Regular, upright, large, the ink a little translucent so the sky shows through (as .ct-title) */
+.ld-name { font: 400 clamp(64px, 6.2vw, 104px)/1 var(--f-serif); font-optical-sizing: auto; letter-spacing: -.012em; color: rgb(238 240 244 / .9); }
+.ld-tag { margin-top: .9em !important; font: italic 400 clamp(15px, 1.05vw, 19px)/1.4 var(--f-serif); letter-spacing: .1em; padding-left: .1em; }
+.ld-title[data-step] .ld-name { opacity: .94; transform: none; }
+.ld-title[data-step="tag"] .ld-tag, .ld-title[data-step="bar"] .ld-tag { opacity: .8; transform: none; }
+.ld-title[data-step="dark"] p { opacity: 0; transform: translate3d(0, -6px, 0); transition-duration: 1.4s; }
+/* the line: its fill and the cloud on its head glide by the SAME compositor animation (film.js), so they stay locked */
+.ld-bar { position: relative; display: block; margin: clamp(30px, 3.4vh, 44px) auto 0; width: clamp(160px, 12vw, 230px); height: 1px;
+  opacity: 0; transition: opacity 1.6s cubic-bezier(.42, 0, .25, 1); }
+.ld-title[data-step="bar"] .ld-bar { opacity: 1; }
 .ld-title[data-step="dark"] .ld-bar { opacity: 0; transition-duration: 1.2s; }
-.ld-bar::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, transparent, rgb(238 240 244 / .28) 12%, rgb(238 240 244 / .28) 88%, transparent); }
-.ld-bar-fill, .ld-bar-head { position: absolute; inset: 0; will-change: transform; transition: transform .9s cubic-bezier(.33, 0, .2, 1); }
-.ld-bar-fill { background: linear-gradient(to right, rgb(238 240 244 / 0), rgb(246 247 250 / .95)); transform: scaleX(var(--fp, 0)); transform-origin: left center; }
-.ld-bar-head { transform: translate3d(calc(var(--fp, 0) * 100%), 0, 0); }
+.ld-bar::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, transparent, rgb(238 240 244 / .26) 12%, rgb(238 240 244 / .26) 88%, transparent); }
+.ld-bar-fill, .ld-bar-head { position: absolute; inset: 0; will-change: transform; }
+.ld-bar-fill { background: linear-gradient(to right, rgb(238 240 244 / 0), rgb(246 247 250 / .95)); transform: scaleX(0); transform-origin: left center; }
+.ld-bar-head { transform: translate3d(0, 0, 0); }
 .ld-bar-cloud {
   position: absolute; left: 0; top: -9px; width: 31px; height: 16.5px; margin-left: -15.5px;
   background: url('assets/intro/cloud@2x.png') no-repeat 0 0 / 100% 100%;
@@ -713,12 +708,6 @@ html[data-intro="film"] .ld-title {
   will-change: transform; animation: fm-bob 3.2s ease-in-out infinite alternate;
 }
 @keyframes fm-bob { from { transform: translate3d(0, -1px, 0); } to { transform: translate3d(0, 1.2px, 0); } }
-html[data-intro="film"] .ld-skip:not([hidden]) {
-  display: block; position: absolute; left: 50%; transform: translateX(-50%); bottom: -6px;
-  font: 450 13px/1.3 var(--f-sans); letter-spacing: .06em; color: #eef0f4; opacity: .55; padding: 6px 10px;
-  transition: opacity .25s var(--ease);
-}
-html[data-intro="film"] .ld-skip:hover, html[data-intro="film"] .ld-skip:focus-visible { opacity: 1; }
 html[data-intro="film"] .ld-foot { color: #eef0f4; }
 html[data-intro="film"] .ld-foot a, html[data-intro="film"] .ld-foot button { text-shadow: var(--halo); }
 /* reduced motion: crossfades only, nothing drifts */

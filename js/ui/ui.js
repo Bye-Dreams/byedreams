@@ -167,6 +167,13 @@ export async function create(ctx) {
   const panel = createSettingsPanel(store, env);
   const list = getListView();
   const loader = createLoader({ env, layout: ctx.layout });
+  // (2026-12-03) the Overview's first open stalled ~0.3 s on its cold paint: pay it now, while the loader still covers
+  // the screen (its animations run on the compositor), or on the first idle moment after a quick start
+  if (!fallback) {
+    const warmList = () => { try { list.warm(); } catch { /* best effort */ } };
+    if (document.documentElement.dataset.stage !== 'live') setTimeout(warmList, 1200);
+    else if (typeof requestIdleCallback === 'function') requestIdleCallback(warmList, { timeout: 6000 }); else setTimeout(warmList, 4000);
+  }
   const probe = fallback ? null : createBackdropProbe(env, { weights: () => lumWeights(env) });
   const labels = createLabels(labelsEl, { env, content, probe });
   const header = createHeader(headerEl, {
@@ -178,7 +185,7 @@ export async function create(ctx) {
     onSection: (id) => {
       if (list.isOpen()) list.close({ keepHistory: true });
       const cur = router.current();
-      if (cur && cur.id === id) { if (cur.param || !hasWorld(id)) router.up(); } else router.open(id);
+      if (cur && cur.id === id) { if (router.again(id)) return; if (cur.param || !hasWorld(id)) router.up(); } else router.open(id);
     },
     onHome: () => { header.closePopovers(); if (list.isOpen()) list.close({ keepHistory: true }); router.close(); },
     onOverview: () => { header.closePopovers(); list.open({ push: true, top: true }); },

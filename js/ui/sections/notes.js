@@ -414,8 +414,20 @@ export default function notes(kit, param) {
     el.style.visibility = '';
     place();
     if (instant) return;
-    if (mode === 'read') openAnim();
+    if (mode === 'read') readIn();
     else promptIn();
+  }
+  /** (2026-12-03, owner: "the interface should only open AFTER our transition is done") a note opened with the
+   *  section (Overview's More…, a note's row, a deep link): the reader waits under the leaves until they have
+   *  fully parted (js/worlds/notes.js 'notes:leaves' → null), then opens */
+  function readIn() {
+    if (!document.documentElement.dataset.notesLeaves) { openAnim(); return; }
+    reader.style.opacity = '0';
+    let done = false;
+    const go = () => { if (done) return; done = true; removeEventListener('notes:leaves', on); clearTimeout(guard); reader.style.opacity = ''; if (mode === 'read') openAnim(); };
+    const on = (e) => { const d = e.detail || {}; if (!d.state) go(); };
+    addEventListener('notes:leaves', on);
+    const guard = setTimeout(go, 6000);                        // never left hidden
   }
   /** fix round 2: the prompt comes in as the leaves part, never over them: while they are closed (a first visit
    *  loads beneath them) it waits for the reveal (js/worlds/notes.js 'notes:leaves'), then fades in once the

@@ -485,3 +485,21 @@ blurred by `tools/make_intro.py`; its loading cloud is the site's own cursor art
 | Modular Chain-link Fence, https://polyhaven.com/a/modular_chainlink_fence | Poly Haven | CC0 1.0 | the fence and its posts |
 | concrete_wall_003, concrete_wall_008, forest_ground_04, brown_mud_02, green_metal_rust (https://polyhaven.com/a/<name>) | Poly Haven | CC0 1.0 | the piers, the deck, the ground, the path's mud, the sign board |
 | Fence003, https://ambientcg.com/a/Fence003 | ambientCG | CC0 1.0 | the chain-link wire (with its opacity) |
+| Quixel Megascans (Fab): hanging_vine (two), beach_gravel_with_pebbles (surface) | Quixel / Epic Games, https://www.fab.com | Fab Standard License (free) | the vines hanging from the deck (v2), the rocky path (v2) |
+
+The shore v2 (owner, 2026-12-03: composition after their reference; darker blue hour, textured bridge, far coast with
+lights, breaking waves drawn live in `js/world/shore/shore-shader.js`) adds no other source.
+
+## The Music room — the rooftop balcony (2026-12-03; js/worlds/music.js, js/ui/sections/music.js, assets/music/, assets/poster/music*)
+
+Rendered by `tools/music_blender.py` (Blender 5.3, Cycles) and split into layers by `tools/music_layers.py`; the
+buildings, the town, the stair, the laundry, the turntable and the mountains are modelled in that script. Only
+rendered images are published, none of the source files below. The records it plays are the site's own soundtrack
+(`assets/audio/`, `assets/private/audio/`, credited with the background music); Spotify plays through Spotify's own
+embed (https://developer.spotify.com/documentation/embeds), nothing of it is stored or copied.
+
+| source | author / distributor | licence | use |
+|---|---|---|---|
+| Qwantani Sunset (Pure Sky) HDRI, https://polyhaven.com/a/qwantani_sunset_puresky | Poly Haven | CC0 1.0 | the sky and its light |
+| Chinese Tea Table, Chinese Stool, Potted Plant 01 / 02 / 04, Planter Box 01, Plastic Crate 01 / 02, Small LPG Tank, Wicker Basket 01, Plastic Broom, Plastic Bottle Gallon, Portable Cassette Player (https://polyhaven.com/a/<name>) | Poly Haven | CC0 1.0 | the table under the record player, the stool, the plants along the parapet, the things a lived-in roof has |
+| terrazzo_tiles, rectangular_facade_tiles, rectangular_facade_tiles_02, concrete_tile_facade, painted_concrete, white_plaster_rough_01, grey_plaster, worn_tile_floor, corrugated_iron, rusty_metal_03, rusty_painted_metal, terry_cloth, denim_fabric (https://polyhaven.com/a/<name>) | Poly Haven | CC0 1.0 | the floor, the parapet and the town's facades, the walls and the stair, the roofs and sheds, the rails, the laundry |

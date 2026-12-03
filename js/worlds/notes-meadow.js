@@ -973,6 +973,8 @@ export function createMeadow(THREE, { S2W, W2S, uniforms, grassAtlas, rock, rock
 
   // ---- silver grass plumes in groups: [u, d (m), count, spread (m), height range]
   const P = rng(9191);
+  // (2026-12-03, owner: "slightly too many, maybe remove 2-3 of those dune grass stuffs to allow for slightly better
+  // pacing in Notes": three more dropped, one near the lower left, two in the crowded right foreground)
   const groups = [
     // (fix round 2: thinned in front of the tree's foot and the rock; more of them right of the rock, tall,
     // their heads against the sky and the clouds as in 38)
@@ -987,9 +989,9 @@ export function createMeadow(THREE, { S2W, W2S, uniforms, grassAtlas, rock, rock
     // right of the trunk at mid distance; on the right hill; in the right foreground (loose groups; the centre open)
     [0.235, 8.6, 3, 1.1, [0.85, 1.1], [0, 2]], [0.26, 6.2, 2, 0.7, [0.9, 1.15], [1]],
     [0.78, 7.6, 3, 1.1, [1.05, 1.35]], [0.87, 8.8, 4, 1.4, [1.05, 1.4]], [0.95, 7.0, 3, 1.1, [1.1, 1.45]], [1.03, 9.5, 3, 1.2, [1.0, 1.3]],
-    [0.88, 3.7, 3, 0.7, [1.1, 1.4]], [0.93, 4.6, 3, 0.8, [1.15, 1.5]], [0.99, 5.4, 2, 0.6, [1.1, 1.4]],
-    [0.93, 2.4, 3, 0.6, [0.85, 1.1]], [1.0, 2.9, 2, 0.5, [0.95, 1.2]],          // (the lower right foreground)
-    [0.2, 3.2, 2, 0.5, [0.75, 0.95], [1]], [0.8, 3.0, 2, 0.5, [0.75, 0.95]],         // (Part U: a few in the near field's sides)
+    [0.88, 3.7, 3, 0.7, [1.1, 1.4]], [0.93, 4.6, 3, 0.8, [1.15, 1.5], [1]], [0.99, 5.4, 2, 0.6, [1.1, 1.4]],
+    [0.93, 2.4, 3, 0.6, [0.85, 1.1], [2]], [1.0, 2.9, 2, 0.5, [0.95, 1.2]],          // (the lower right foreground)
+    [0.2, 3.2, 2, 0.5, [0.75, 0.95], [0, 1]], [0.8, 3.0, 2, 0.5, [0.75, 0.95]],         // (Part U: a few in the near field's sides)
   ];
   const pStemA = [], pStemB = [], barbA = [], barbB = [], barbC = [];
   const plume = (x, d, hgt, near) => {

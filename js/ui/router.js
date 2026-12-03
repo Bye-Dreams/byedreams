@@ -94,16 +94,18 @@ import { onDesktop, foldedInto, desktopNotes } from './content-helpers.js';
 import { contentRects, cueShow, cueHide, cueOverride, cueVisible, reducedMotion, dismissAnim, horizonY, MOTION, EASE_OUT, slugify } from './sections/shared.js';
 import { worlds, overlaySections, hasWorld } from '../worlds/worlds.js';
 
-const LEAVE_MS = 220;            // the outgoing layer's fade on a switch (styles.css .section-layer.is-leaving)
+const LEAVE_MS = 320;            // the outgoing layer's fade on a switch (styles.css .section-layer.is-leaving)
 const STILL_MS = 160;            // reduced motion / Still: plain fades
 const DISMISS = { pad: 12, move: 6, guard: 300, rest: 350 };
 const HINT_MS = 1600;            // the once-per-session cue: shown at once, for this long
 const HINT_KEY = 'grotto:cue-hinted';
 const STAGGER_MAX = 8;           // the dismissal's stagger stops growing after this many blocks
-const UP_LABEL = { notes: 'Back to Notes', art: 'Back to the wall', contact: 'Back to Contact', experience: 'Back to the sky' };
+const UP_LABEL = { notes: 'Back to Notes', art: 'Back to the wall', contact: 'Back to Contact', experience: 'Back to the sky', music: 'Back to the balcony' };
 // v11 scene-first worlds: sub-routes that name a STATE of the section rather than an item. #contact is the
 // hill alone, #contact/write opens the words and the form over it (#notes/<slug> is an item: the reader).
 const STATES = { contact: ['write'],
+  // (2026-12-03) #music = the balcony alone; #music/listen = at the record player; #music/stairs = the view from the stair
+  music: ['listen', 'stairs'],
   // #experience/<role>: that star's preview; #experience/<role>/details: its reading column (the view checks the slug)
   experience: { includes: (p) => /^[a-z0-9-]{2,64}(\/details)?$/.test(p) } };
 const RETIRED = new Set(['about']);   // sections the site no longer has (v10: About): old links land on the cove
@@ -507,6 +509,11 @@ export function createRouter({ env, content, root, ctx, onState, isBlocked = () 
     /** v11z: home, rewriting this history entry (the address loses its hash): a route that cannot be restored */
     home() { navigate(null, { replace: true }); },
     current: () => (cur ? { id: cur.id, param: cur.param } : null),
+    /** the header's link to the section already open: the section may take it itself (handle.navAgain() → true) */
+    again(id) {
+      if (!cur || cur.id !== id || !cur.handle || typeof cur.handle.navAgain !== 'function') return false;
+      try { return !!cur.handle.navAgain(); } catch (err) { console.error('[ui] section navAgain threw:', err); return false; }
+    },
     coverage: () => coverageOf(cur),
     preload: () => loadSections(),
     dispose() {

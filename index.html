@@ -51,6 +51,7 @@
   <link rel="stylesheet" href="css/s-art.css">
   <link rel="stylesheet" href="css/s-painting.css">
   <link rel="stylesheet" href="css/s-contact.css">
+  <link rel="stylesheet" href="css/s-music.css">
   <link rel="stylesheet" href="css/s-overview.css">
   <link rel="stylesheet" href="css/s-phone.css">
   <!-- UI:SECTION-CSS:END -->
@@ -98,8 +99,6 @@
       <!-- The first-visit intro film (html[data-intro="film"], js/ui/film.js): the owner's artworks, defocused. -->
       <div class="ld-film" aria-hidden="true">
         <div class="fm-shot fm-grass" data-shot="grass"><img alt="" decoding="async" data-src="assets/intro/grass.webp"></div>
-        <div class="fm-shot fm-bridge" data-shot="bridge"><img alt="" decoding="async" data-src="assets/intro/bridge.webp"></div>
-        <div class="fm-shot fm-waves" data-shot="waves"><img alt="" decoding="async" data-src="assets/intro/waves.webp"></div>
         <div class="fm-mist m2"></div>
         <div class="fm-mist m1"></div>
         <div class="fm-motes"></div>
@@ -110,7 +109,6 @@
       <div class="ld-title">
         <p class="ld-name">Jester Yang</p>
         <p class="ld-tag">For My Dreams, Maybe.</p>
-        <p class="ld-label">Loading</p>
         <span class="ld-bar" aria-hidden="true"><span class="ld-bar-fill"></span><span class="ld-bar-head"><span class="ld-bar-cloud"></span></span></span>
       </div>
     </div>
@@ -122,7 +120,6 @@
     <div class="ld-foot">
       <a class="ld-portfolio" href="?list=1" data-ui="open-list">View portfolio<span aria-hidden="true">→</span></a>
       <p class="ld-note" hidden></p>
-      <button class="ld-skip" type="button" hidden>Skip intro</button>
       <button class="ld-sound" type="button" data-ui="sound" aria-pressed="false">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z"/><path class="ld-sound-waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" opacity=".25"/></svg>
         <span class="ld-sound-label">Sound off</span>
@@ -194,7 +191,7 @@
     // ?autostart keep the old still.
     var FILM = true, filmSeen = false;
     try { filmSeen = !!(ls && ls.getItem('grotto:film')); } catch (e) { /* private mode */ }
-    var WORLD_STILLS = { notes: '#1f263d', contact: '#333b54', experience: '#263761' };   // the worlds with a still (v11 final: the loader stays black until it is in, no blurred placeholder)
+    var WORLD_STILLS = { notes: '#1f263d', contact: '#333b54', experience: '#263761', music: '#5f5a66' };   // the worlds with a still (v11 final: the loader stays black until it is in, no blurred placeholder)
     var navType = ''; try { var nav = performance.getEntriesByType('navigation')[0]; navType = (nav && nav.type) || ''; } catch (e) { /* older browser */ }
     var hm = /^#([a-z]+)(?:\/|$)/.exec(location.hash || '');
     var restore = '', stillWorld = '';

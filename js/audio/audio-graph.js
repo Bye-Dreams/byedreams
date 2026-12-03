@@ -96,6 +96,7 @@ export const SCENES = {
   contact: ['hill'],
   notes: ['canopy'],
   experience: ['sky'],
+  music: ['leaves'],      // 2026-12-03: the balcony: only a breeze in the leaves of the potted plants; the record is the music
 };
 // v11 (critic r1): the section breath sits a few LU under the bed it plays over; Notes and Experience are
 // far quieter than the coves (−42.5 / −49.5 LUFS vs −34 … −36), so the breath goes down with them

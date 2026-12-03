@@ -70,6 +70,8 @@ const SRC = 'assets/audio/Cove.mp3';
 // about where the tail falls 15-25 dB under the track's RMS. Legend of the Wind and The Waters Above have no tail
 // at all (full level to the last sample: a loop cut), so they get the longest fade, 8 s, ending just before the cut.
 export const SCENE_TRACKS = {
+  // (2026-12-03) the Music room plays its own records (js/audio/music-adapters.js): no background music there
+  music: [],
   cove: [
     { src: SRC, gain: 1, end: 55.5, fadeOut: 6 },                                          // −17.08 LUFS (the reference); own fade, silent from 56 s
     { src: 'assets/private/audio/Cove - 風の伝説 (風の谷のナウシカ).mp3', gain: 0.979, end: 224, fadeOut: 8 },   // −16.90 LUFS, 224.7 s; a soft −15 dB coda from 215 s

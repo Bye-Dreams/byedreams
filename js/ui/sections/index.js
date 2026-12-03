@@ -65,8 +65,9 @@ import projects from './projects.js';
 import art from './art.js';
 import notes from './notes.js';
 import contact from './contact.js';
+import music from './music.js';
 
-const VIEWS = { experience, projects, art, notes, contact };
+const VIEWS = { experience, projects, art, notes, contact, music };
 const TONE_POLL_MS = 450;          // fallback re-tone cadence when lighting emits no events
 const REOPEN_WINDOW_MS = 900;      // a quick re-render of the same section skips the entrance motion
 

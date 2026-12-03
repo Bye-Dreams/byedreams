@@ -1,36 +1,25 @@
-/* ui-shell · film.js — the intro film, the site's loader (owner 2026-12-03, "This Way Home" brief Part I, and: "all
-   those loading scenes can just be blurred of the artworks that are already made for now, with nice transitions";
-   "make the transitions smoother … all the scenes as they are, do not do those weird zoom ins and outs, and keep them
-   quite blurred … add some more movement feels"; "when I refresh it goes back to old version of loading, fix";
-   "if we already loaded everything from first time and user is just refreshing, then we only load through the second
-   image"; "the cloud … should be full not transparent and it should follow the loading line closely"; "it feels a
-   bit glitchy"; "we need to have everything smooth").
+/* ui-shell · film.js — the intro, the site's loader (owner 2026-12-03, "This Way Home" brief Part I; then 2026-12-03
+   later: "can you just keep the loading to only the first one like with the grass and sky"; "use this font instead for
+   Jester Yang and at the bottom keep it as For my dreams, maybe..."; "make sure the loading just goes smoothly almost
+   like an animation rather than clunky loading"; "don't have that skip intro option").
 
    A plain script (not a module), loaded right after index.html's boot so it runs before the first paint and long
    before three.js. It plays when the boot chose html[data-intro="film"] (every 3D page load; ?intro=quick shows the
-   old still). The shots are the owner's own artworks, whole, blurred ONCE offline (tools/make_intro.py: the browser
-   never runs a CSS blur, whose re-rasterising made the crossfades hitch), each crossfading in OVER the last (no dip
-   to black between them):
-     grass    the sky through the grass; the name
-     tag      the same; "For My Dreams, Maybe."
-     bridge   the offshore bridge; "Loading" and the line, the cursor's cloud riding its head
-     waves    the waves; it holds here while the site is still loading
-     dark     near-black deep blue; then js/ui/loader.js fades it into the live site
-   html[data-film] (index.html's boot): "repeat" (this browser has seen the film: a refresh) plays grass → bridge
-   only and holds on the bridge; "short" (a reload / deep link on a route) is the bridge alone.
-   Smoothness: everything that moves is a compositor animation of transform / opacity on its own layer (shots,
-   mist, motes by the Web Animations API, grain, the breathing light, the line and its cloud: the cloud moves by the
-   same transform transition as the line's fill, so it can never lag it, even while the main thread builds the
-   scene); no blend modes, no animated filters; each shot's image is decoded before it fades in. Real loading: the
-   line shows the true progress; once the site is ready the remaining shots run faster. Skip: button or Escape.
-   Reduced motion: crossfades only.
-   window.__introFilm = { progress(0..1), ready(), finish() → Promise (resolves when the screen is dark), skip() }.
+   old still). ONE shot: the owner's artwork of the sky through the grass, blurred once offline (tools/make_intro.py).
+   Over it, in order: the name (Newsreader, as the Contact title), the tagline beneath it, then the loading line with
+   the cursor's cloud riding its head.
+   The line is an ANIMATION, not a meter: it glides on the compositor (Web Animations, transform only) along an
+   ease-out that never quite arrives, whatever the main thread is doing while the scene builds; when the site is
+   ready it eases on from wherever it is to the end, rests a moment, and the screen goes dark. So it never jumps,
+   never stalls on a busy frame. html[data-film] "repeat" (a refresh) and "short" (a deep link) play the same shot,
+   only quicker. Reduced motion: fades only, the line fills plainly.
+   window.__introFilm = { progress(0..1) (ignored: kept for js/ui/loader.js), ready(), finish() → Promise (resolves
+   when the screen is dark), skip() (no-op: there is no skipping) }.
 */
 (function () {
   var html = document.documentElement;
   var root = document.querySelector('.ld-film');
   var title = document.querySelector('.ld-title');
-  var skipBtn = document.querySelector('.ld-skip');
   var api = { progress: function () {}, ready: function () {}, finish: function () { return Promise.resolve(); }, skip: function () {} };
   window.__introFilm = api;
   if (!root || html.getAttribute('data-intro') !== 'film') return;
@@ -39,27 +28,21 @@
   try { rm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* old browser */ }
   if (rm) html.classList.add('film-rm');
   var kind = html.getAttribute('data-film') || 'full';
-  var shots = {};
-  Array.prototype.forEach.call(root.querySelectorAll('[data-shot]'), function (el) { shots[el.getAttribute('data-shot')] = el; });
+  // when each line comes in (ms from the start), how long the line takes to (almost) fill, and the least time it runs
+  var T = {
+    full: { name: 500, tag: 1900, bar: 3300, run: 5200, least: 2200 },
+    repeat: { name: 300, tag: 1100, bar: 1900, run: 3600, least: 1500 },
+    short: { name: 200, tag: 700, bar: 1200, run: 3000, least: 1200 },
+  }[kind] || null;
+  if (!T) T = { name: 500, tag: 1900, bar: 3300, run: 5200, least: 2200 };
 
-  // [step, shot, normal ms, ms once the site is ready]
-  var ALL = {
-    full: [['grass', 'grass', 4200, 2800], ['tag', 'grass', 3600, 2400], ['bridge', 'bridge', 5200, 3400], ['waves', 'waves', 4400, 3000]],
-    repeat: [['grass', 'grass', 3000, 2200], ['bridge', 'bridge', 3400, 2600]],
-    short: [['bridge', 'bridge', 2400, 1800]],
-  };
-  var STEPS = ALL[kind] || ALL.full;
-  if (rm) STEPS = STEPS.map(function (s) { return [s[0], s[1], Math.round(s[2] * 0.5), Math.round(s[3] * 0.5)]; });
-  // only the images this kind of film shows are fetched
-  var used = {};
-  STEPS.forEach(function (s) { used[s[1]] = 1; });
-  var decoded = {};
-  Object.keys(shots).forEach(function (n) {
-    var img = shots[n].querySelector('img[data-src]');
-    if (!img || !used[n]) return;
+  var shot = root.querySelector('[data-shot="grass"]');
+  var img = shot && shot.querySelector('img[data-src]');
+  var decoded = Promise.resolve();
+  if (img) {
     img.src = img.getAttribute('data-src');
-    decoded[n] = (img.decode ? img.decode() : Promise.resolve()).catch(function () { /* show it anyway */ });
-  });
+    decoded = (img.decode ? img.decode() : Promise.resolve()).catch(function () { /* show it anyway */ });
+  }
 
   // motes: soft points of light carried on the wind (Web Animations: compositor-run, explicit numbers)
   var motes = root.querySelector('.fm-motes');
@@ -86,72 +69,71 @@
   }
 
   var DARK_MS = rm ? 700 : 1800;
-  var i = -1, timer = 0, isReady = false, done = false, holding = false, resolveDark, z = 1, current = null;
+  var isReady = false, done = false, barAt = 0, resolveDark, started = false, t0 = 0;
   var dark = new Promise(function (r) { resolveDark = r; });
+  var fill = title && title.querySelector('.ld-bar-fill');
+  var head = title && title.querySelector('.ld-bar-head');
+  var run = null;          // { fill, head } the gliding animations
 
-  function show(shotName) {
-    var el = shots[shotName];
-    if (!el || el === current) return;
-    var prev = current;
-    current = el;
-    el.style.zIndex = String(++z);       // the new shot fades in on top; the last stays whole beneath it …
-    (decoded[shotName] || Promise.resolve()).then(function () {
-      requestAnimationFrame(function () { el.classList.add('is-in'); });
-      if (prev) setTimeout(function () { if (prev !== current) prev.classList.remove('is-in'); }, rm ? 1100 : 3500);   // … until covered
-    });
-  }
   function setStep(step) {
     root.setAttribute('data-step', step);
     if (title) title.setAttribute('data-step', step);
   }
-  function next() {
-    clearTimeout(timer);
-    if (html.getAttribute('data-intro') !== 'film') { goDark(true); return; }
-    if (i >= STEPS.length - 1) {
-      if (isReady) goDark(false); else holding = true;
-      return;
-    }
-    i++;
-    setStep(STEPS[i][0]);
-    show(STEPS[i][1]);
-    timer = setTimeout(next, isReady ? STEPS[i][3] : STEPS[i][2]);
+  var NEAR = 0.9;          // how far the glide goes on its own (it eases toward this and never quite stops)
+  var GLIDE = 'cubic-bezier(.22, .61, .36, 1)';
+  function glide() {
+    if (!fill || !head || !fill.animate) return;
+    run = {
+      fill: fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(' + NEAR + ')' }], { duration: rm ? 1 : T.run, easing: GLIDE, fill: 'forwards' }),
+      head: head.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + NEAR * 100 + '%,0,0)' }], { duration: rm ? 1 : T.run, easing: GLIDE, fill: 'forwards' }),
+    };
   }
-  function goDark(now) {
-    if (done) return;
-    done = true; holding = false;
-    clearTimeout(timer);
-    if (skipBtn) skipBtn.hidden = true;
-    setStep('dark');
-    root.classList.add('is-dark');
-    setTimeout(resolveDark, now ? 0 : DARK_MS);
+  /** from wherever the glide is, on to the end; resolves when it is there */
+  function arrive() {
+    return new Promise(function (resolve) {
+      if (!run) { resolve(); return; }
+      var p = 0;
+      try { p = run.fill.effect.getComputedTiming().progress || 0; } catch (e) { p = 0.5; }
+      if (run.fill.playState === 'finished') p = 1;
+      var at = p * NEAR;
+      run.fill.cancel(); run.head.cancel();
+      var ms = rm ? 300 : Math.round(500 + (1 - at) * 900);
+      var opt = { duration: ms, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' };
+      var f = fill.animate([{ transform: 'scaleX(' + at + ')' }, { transform: 'scaleX(1)' }], opt);
+      head.animate([{ transform: 'translate3d(' + at * 100 + '%,0,0)' }, { transform: 'translate3d(100%,0,0)' }], opt);
+      f.onfinish = function () { resolve(); };
+      setTimeout(resolve, ms + 200);
+    });
+  }
+  function maybeFinish() {
+    if (done || !isReady || !barAt) return;
+    var wait = Math.max(0, barAt + T.least - performance.now());
+    done = true;
+    setTimeout(function () {
+      arrive().then(function () {
+        setTimeout(function () {
+          setStep('dark');
+          root.classList.add('is-dark');
+          setTimeout(resolveDark, DARK_MS);
+        }, rm ? 100 : 450);
+      });
+    }, wait);
   }
 
-  api.progress = function (v) {
-    if (!title || !isFinite(v)) return;
-    title.style.setProperty('--fp', Math.max(0, Math.min(1, v)).toFixed(4));
-  };
-  api.ready = function () {
-    isReady = true;
-    api.progress(1);
-    if (holding) goDark(false);
-  };
+  api.ready = function () { isReady = true; maybeFinish(); };
   api.finish = function () { api.ready(); return dark; };
-  api.skip = function () {
-    if (done) return;
-    if (skipBtn) skipBtn.hidden = true;
-    if (isReady) { DARK_MS = 900; goDark(false); return; }
-    i = STEPS.length - 2;        // not loaded yet: on to the last shot, which holds with the loading line
-    next();
-  };
-  if (skipBtn) {
-    skipBtn.hidden = false;
-    skipBtn.addEventListener('click', function () { api.skip(); });
-  }
-  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !done) api.skip(); });
 
-  // start once the first shot is decoded (never more than 1.2 s of plain dark)
-  var started = false;
-  function start() { if (started) return; started = true; root.classList.add('is-on'); next(); }
-  (decoded[STEPS[0][1]] || Promise.resolve()).then(start);
+  function start() {
+    if (started) return;
+    started = true;
+    t0 = performance.now();
+    root.classList.add('is-on');
+    if (shot) requestAnimationFrame(function () { shot.classList.add('is-in'); });
+    setTimeout(function () { setStep('name'); }, T.name);
+    setTimeout(function () { setStep('tag'); }, T.tag);
+    setTimeout(function () { setStep('bar'); barAt = performance.now(); glide(); maybeFinish(); }, T.bar);
+  }
+  // start once the shot is decoded (never more than 1.2 s of plain dark)
+  decoded.then(start);
   setTimeout(start, 1200);
 })();

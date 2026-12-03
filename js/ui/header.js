@@ -105,7 +105,9 @@ export function createHeader(el, { content, store, panel, resumes, onSection, on
   const musicBtn = h('button', { type: 'button', class: 'nav-icon nav-music', 'aria-pressed': 'false', 'aria-label': 'Music' }, icon('musicOff'));
   const settingsBtn = h('button', { type: 'button', class: 'nav-icon nav-settings', 'aria-label': 'Settings', 'data-ui': 'settings' }, icon('settings'));
   const settingsPopover = createPopover({ anchor: settingsBtn, label: 'Settings', content: panel.el, className: 'pop--settings' });
-  const tools = h('div', { class: 'nav-tools' }, timeBtn, soundBtn, musicBtn, settingsBtn);
+  // (2026-12-03, owner: "remove the golden hour, blue hour icon thing, why is it there right now?": the home is one
+  // light now, the blue hour; the button is kept off the bar, the settings still hold the time)
+  const tools = h('div', { class: 'nav-tools' }, soundBtn, musicBtn, settingsBtn);
 
   // ---- captions under the instruments (aria-hidden: the buttons carry their own labels)
   const tip = h('span', { class: 'nav-tip', 'aria-hidden': 'true' });
@@ -215,7 +217,6 @@ export function createHeader(el, { content, store, panel, resumes, onSection, on
     { key: 'nav:more', kind: 'nav', el: moreBtn },
     resumeCtl ? { key: 'nav:resume', kind: 'nav', el: resumeCtl } : null,
     { key: 'nav:overview', kind: 'nav', el: indexBtn },
-    { key: 'tool:time', kind: 'tool', el: timeBtn },
     { key: 'tool:sound', kind: 'tool', el: soundBtn },
     { key: 'tool:music', kind: 'tool', el: musicBtn },
     { key: 'tool:settings', kind: 'tool', el: settingsBtn },

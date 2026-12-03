@@ -59,7 +59,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
 vec3 discLight(float rd, float a, float side, float t) {
   float band = smoothstep(RIN - 0.04, RIN + 0.14, rd) * (1.0 - smoothstep(ROUT - 1.0, ROUT, rd));
   if (band <= 0.0) return vec3(0.0);
-  float spin = a + t * 0.42 / pow(rd, 1.5);
+  float spin = a + t * 1.05 / pow(rd, 1.5);          // (2026-12-03: "make it into a small animation": the gas visibly orbits)
   vec2 w = vec2(cos(spin), sin(spin));
   float gas = fbm(w * 2.2 + vec2(rd * 2.6, -rd * 1.3));
   float lanes = 0.62 + 0.38 * sin(spin * 2.0 + rd * 9.0 + gas * 5.0);
@@ -123,13 +123,37 @@ void main() {
 
   // the photon ring: thin, just outside the shadow, brightening briefly as the hole forms
   float form = exp(-pow((g - 0.6) / 0.16, 2.0));
-  vec3 ring = vec3(1.0, 0.94, 0.84) * exp(-pow((r - 1.025) / 0.022, 2.0)) * (0.5 + 0.3 * (1.0 - side) + 1.3 * form);
+  vec3 ring = vec3(1.0, 0.94, 0.84) * exp(-pow((r - 1.025) / 0.022, 2.0)) * (0.5 + 0.3 * (1.0 - side) + 1.3 * form) * (1.0 + 0.18 * sin(t * 1.3));
+
+  // (2026-12-03) life: clumps of gas spiralling in along the disc, brightening as they fall and gone at its inner edge;
+  // now and then a hot spot flares as it rounds the inner edge (the far half of each orbit hidden by the shadow)
+  vec3 sparks = vec3(0.0);
+  for (int i = 0; i < 9; i++) {
+    float fi = float(i), hh = h21(vec2(fi, 3.1));
+    float u = fract(t * (0.06 + 0.05 * hh) + hh * 7.3);
+    float rr = mix(ROUT + 0.5, RIN, u * u * (3.0 - 2.0 * u));
+    float ang = hh * 6.2832 + t * 1.05 / pow(rr, 1.5) + 2.2 * u;
+    vec2 qp = vec2(rr * cos(ang), rr * sin(ang) * ci);
+    float dd = length(q - qp) * R;
+    float hid = step(0.0, qp.y) * (1.0 - smoothstep(0.9, 1.08, length(qp)));
+    float bri = smoothstep(0.0, 0.2, u) * (1.0 - smoothstep(0.82, 1.0, u)) * (0.5 + 0.8 * u);
+    float sideP = clamp(-qp.x / rr, -1.0, 1.0);
+    sparks += mix(vec3(1.0, 0.84, 0.62), vec3(0.92, 0.94, 1.0), max(sideP, 0.0) * 0.4) * exp(-dd * dd * 0.3) * bri * (1.0 - hid) * (0.75 + 0.5 * sideP);
+  }
+  {
+    float fl = pow(max(0.0, sin(t * 0.52 + 1.0)), 18.0);
+    float ang = t * 1.9;
+    vec2 qp = vec2((RIN + 0.25) * cos(ang), (RIN + 0.25) * sin(ang) * ci);
+    float dd = length(q - qp) * R;
+    float hid = step(0.0, qp.y) * (1.0 - smoothstep(0.9, 1.08, length(qp)));
+    sparks += vec3(1.0, 0.93, 0.82) * exp(-dd * dd * 0.12) * fl * 1.6 * (1.0 - hid);
+  }
 
   // the shadow: dark, its edge soft (the light falls off into it rather than stopping at a line)
   float shadow = 1.0 - smoothstep(0.8, 1.02, r);
   float outside = smoothstep(0.96, 1.03, r);
 
-  vec3 light = (sky + (dsc * (1.0 - near) + top + bot) * lightIn) * outside + ring * lightIn + dsc * near * lightIn;
+  vec3 light = (sky + (dsc * (1.0 - near) + top + bot) * lightIn) * outside + ring * lightIn + dsc * near * lightIn + sparks * lightIn;
   light = 1.0 - exp(-light * 1.35);              // a soft shoulder: no clipping to white, no bloom
   float aS = shadow * smoothstep(0.0, 0.35, g) * 0.96;
   outColor = vec4(vec3(0.004, 0.006, 0.014) * aS + light, aS);

@@ -36,12 +36,17 @@ import { loadTexture } from '../lib/assets.js';
 const VEIL_URL = 'assets/contact/veil.webp';
 const MAX_MASSES = 12;               // 4 far (soft, slow) + 8 near (crisper, faster)
 
-export const CLOUDS = { coverMs: 900, revealMs: 1450 };
+// (2026-12-03, owner: "a weird transition when going into contacts, like it has this really quick flash of animation
+// and then goes back to normal and then does the wind gust": the body opened in ~0.3 s of the 1.45 s. Now the parting
+// spends its whole length uncovering, evenly, and the arrival gust starts WITH the parting: the wind carries the veil off)
+export const CLOUDS = { coverMs: 1000, revealMs: 2300 };
 export const RETURN_MS = 1150;
 /** v11 Part V: the veil's look per destination. Contact: peach-lit lavender (the hill's hour, the band's lit crowns);
  *  Experience: cool moonlit blue-white, rising through the cloud sea. motion 'gather' | 'rise'. Colours are display. */
 export const CLOUD_STYLES = {
   contact: { motion: 'gather', sh: [0.19, 0.20, 0.34], md: [0.40, 0.39, 0.55], lt: [0.70, 0.64, 0.74], hi: [1.0, 0.76, 0.64], b0: [0.16, 0.17, 0.31], b1: [0.22, 0.22, 0.37] },
+  // (2026-12-03) Music: the balcony's hour, clouds lit gold underneath with lilac shade, gathering as Contact's
+  music: { motion: 'gather', sh: [0.24, 0.20, 0.30], md: [0.52, 0.43, 0.50], lt: [0.90, 0.72, 0.62], hi: [1.0, 0.84, 0.64], b0: [0.22, 0.19, 0.29], b1: [0.31, 0.26, 0.35] },
   experience: { motion: 'rise', sh: [0.09, 0.11, 0.21], md: [0.20, 0.24, 0.38], lt: [0.44, 0.50, 0.66], hi: [0.74, 0.80, 0.94], b0: [0.08, 0.10, 0.19], b1: [0.14, 0.17, 0.29] },
 };
 
@@ -116,7 +121,7 @@ void main() {
       // where it opens first: Contact from the middle outward, Experience from the top down (the night above)
       float bias = uStyle < 0.5 ? length(vec2((u - 0.5) * 1.15, (v - 0.48) * 1.3)) : v;
       float D = 0.5 * dens + 0.5 * bias + 0.1 * (fbm3(q * 6.0 + uTime * 0.2) - 0.5);
-      float ba = uBody * smoothstep(uOpen - 0.28, uOpen + 0.28, D);
+      float ba = uBody * smoothstep(uOpen - 0.36, uOpen + 0.36, D);
       vec3 bc = mix(cB0, cB1, v) * (0.68 + 0.65 * dens) + cHi * 0.07 * pow(dens, 3.0) * (1.0 - uStyle * 0.5);
       col = bc * ba + col * (1.0 - ba);
       a = ba + a * (1.0 - ba);
@@ -215,18 +220,23 @@ function cloudState(U, g, p, motion) {
       // Contact: the middle masses part first, the near ones last; Experience: the cloud sinks below (we rise
       // above it), thinning from the top first
       const dp = Math.max(0, 0.22 - m.d * 0.6);
-      const e = ease.inOut(clamp01((p - dp * 0.5) / (1 - dp * 0.5)));
+      // (2026-12-03: the masses move, thin and fray from the parting's first frame, evenly, instead of holding opaque
+      // for half of it and tearing away all at once)
+      const x = clamp01((p - dp * 0.5) / (1 - dp * 0.5));
+      const e = 1 - (1 - x) * (1 - x) * (1 - 0.35 * x);
       if (rise) { u = m.at[0]; v = m.at[1] + (1.3 - m.at[1] * 0.3) * e * lag * (1 - 0.3 * m.at[1]); s = m.at[2] * mix(1, 1.06, e); }
       else { u = mix(m.at[0], m.to[0], e * lag); v = mix(m.at[1], m.to[1], e * lag); s = mix(m.at[2], m.to[2], e); }
       const top = rise ? (1 - clamp01(m.at[1])) * 0.25 : 0;
-      th = mix(-0.25, 1.2, clamp01(ease.in(clamp01((p - 0.05) / 0.85)) * 0.6 + e * 0.4 + top * p));
-      al = 1 - ease.in(clamp01((p - 0.35) / 0.65));
+      th = mix(-0.25, 1.2, clamp01(clamp01(p / 0.92) * 0.7 + e * 0.3 + top * p));
+      al = 1 - ease.sine(clamp01((p - 0.12) / 0.86));
     }
     M[i].set(u, v, s, al);
     N[i].set(m.flip, m.b, th, 11.3 * i + 2.1);
   });
   U.uBody.value = p <= 0 ? ease.sine(clamp01((g - 0.22) / 0.72)) : 1;
-  U.uOpen.value = p <= 0 ? -0.5 : mix(-0.15, 1.12, ease.sine(clamp01(p / 0.9)));
+  // (the body's density D lies in ~0.1..0.75: the opening sweeps that range nearly linearly, so the uncovering is even
+  // over the whole parting, not a burst in its middle)
+  { const q = clamp01(p / 0.95); U.uOpen.value = p <= 0 ? -0.5 : mix(-0.12, 1.1, 0.65 * q + 0.35 * q * q * (3 - 2 * q)); }
   U.uRise.value = rise ? (p <= 0 ? -(1 - ease.out(g)) * 0.9 : ease.inOut(p) * 0.9) : 0;
   // the near wisps: in fast ahead of the masses, out fast as they part
   U.uWispA.value = p <= 0 ? 0.75 * ease.sine(clamp01(g / 0.6)) : 0.75 * (1 - ease.sine(clamp01(p / 0.7)));

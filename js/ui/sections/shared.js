@@ -717,9 +717,11 @@ export const EASE_GESTURE = 'cubic-bezier(.33,0,.12,1)';
  *  dismiss / dismissStagger: the way out of a section to the cove (router.js; content blocks fade and
  *  sink 6 px toward the horizon, the furthest first). */
 export const MOTION = {
-  reveal: 560, stagger: 50, fade: 360, lift: 10,          // the horizon reveal (EASE)
-  out: 220, switchIn: 120,                                // section → section crossfade
-  dismiss: 260, dismissStagger: 20,                       // section → cove (EASE_OUT)
+  // (owner 2026-12-03: "the transition into arts and overview can feel a bit too fast … more comfortable for the
+  // eyes": every house timing about 1.35x, the crossfade and the way out a little more)
+  reveal: 760, stagger: 64, fade: 480, lift: 10,          // the horizon reveal (EASE)
+  out: 320, switchIn: 180,                                // section → section crossfade
+  dismiss: 380, dismissStagger: 28,                       // section → cove (EASE_OUT)
   iris: 640, radial: 760, liftObj: 640, flip: 520, painting: 520,   // gestures (EASE_GESTURE)
   still: 160,
   ease: { text: EASE, gesture: EASE_GESTURE, out: EASE_OUT },

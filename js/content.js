@@ -48,6 +48,9 @@ export const sections = [
   { id: 'art', title: 'Art', blurb: 'Paintings, as Bye Dreams' },
   { id: 'notes', title: 'Notes', blurb: 'Writing & notes' },
   { id: 'contact', title: 'Contact', blurb: 'Say hello' },
+  // (2026-12-03, owner's Music brief: a rooftop balcony with a record player; the desktop only: "we do not consider
+  //  mobile version of any of these for now". page: false keeps it out of the phone page and the Overview)
+  { id: 'music', title: 'Music', blurb: 'What I’m listening to', page: false },
 ];
 
 // Experience. Whether a role is upcoming, current or past is derived from start / end and today's
@@ -424,8 +427,12 @@ export const contact = {
     // A form service URL (Formspree, Web3Forms …) once the owner signs up: Send then POSTs the message
     // there and shows a calm sent / failed state in place. Empty: Send opens the visitor's email app
     // with a message to the address below, prefilled with what they wrote.
-    endpoint: '',
-    extra: {},                               // fields the service wants with every message (Web3Forms: { access_key: '…' })
+    // (2026-12-03, owner: "can you do a backend so the contact stuff sends directly to me … instead of opening
+    // email app": FormSubmit (formsubmit.co, free, no account): the message is emailed to the address in the URL.
+    // The very first message triggers one activation email to that address; after its link is clicked, every
+    // message arrives directly. Swap for another service here if ever needed.)
+    endpoint: 'https://formsubmit.co/ajax/j683yang@uwaterloo.ca',
+    extra: { _template: 'table', _captcha: 'false' },   // fields the service wants with every message
     to: 'j683yang@uwaterloo.ca',
     subject: 'Message from {name}',          // {name} = what the visitor typed in Name
     labels: { name: 'Name', email: 'Email', message: 'Message', send: 'Send', copy: 'Copy', copied: 'Copied', close: 'Close' },
@@ -439,4 +446,20 @@ export const contact = {
   },
 };
 
-export default { site, sections, experience, education, skills, projects, projectNotes, art, notes, contact };
+// The Music room (desktop; js/ui/sections/music.js over the balcony world js/worlds/music.js). The records are the
+// site's own soundtrack (js/audio/audio-music.js SCENE_TRACKS, titled from their files); Spotify plays the owner's
+// playlist through Spotify's official embed. `notes` holds a few words about a song, keyed by the track's id (as the
+// player lists it, e.g. 'geysers-and-gullies') or by a Spotify track id: none are written yet, so none are shown.
+export const music = {
+  title: 'Music',
+  prompt: 'Put on a record',
+  stairs: 'Up the stairs',
+  down: 'Back down',
+  spotify: {
+    uri: 'spotify:playlist:77aBcTVM2Mfp2JmaqcxKGp',
+    url: 'https://open.spotify.com/playlist/77aBcTVM2Mfp2JmaqcxKGp',
+  },
+  notes: {},
+};
+
+export default { site, sections, experience, education, skills, projects, projectNotes, art, notes, contact, music };

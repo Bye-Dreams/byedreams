@@ -154,10 +154,10 @@ export function createLife(o) {
         { opacity: 0, transform: 'scale(.3)' },
         { opacity: 1, transform: 'scale(1.18)', offset: 0.42 },
         { opacity: 1, transform: 'scale(1)' },
-      ], { duration: 1500, delay: t, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards' });
+      ], { duration: 1000, delay: t, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards' });
       play(n.label, [{ opacity: 0, transform: 'translate3d(0, 5px, 0)' }, { opacity: 1, transform: 'none' }],
-        { duration: 1100, delay: t + 650 + r() * 250, easing: 'cubic-bezier(.25,0,.2,1)', fill: 'backwards' });
-      t += 260 + r() * 420;
+        { duration: 900, delay: t + 380 + r() * 200, easing: 'cubic-bezier(.25,0,.2,1)', fill: 'backwards' });
+      t += 110 + r() * 210;          // (2026-12-03, owner: "the loading on Experience's nodes are going too slow")
     });
     // the quieter stars: spreading out from the named ones (nearest first), then the loose ones
     const namedPos = named.map(([key, n]) => ({ key, p: posOf(n.node) }));
@@ -169,20 +169,20 @@ export function createLife(o) {
         const dd = Math.hypot(p.x - q.p.x, p.y - q.p.y);
         if (dd < best) { best = dd; from = litAt.get(q.key); }
       }
-      const at_ = d.key ? from + 500 + best * 2.2 + r() * 300 : t + 300 + r() * 1400;
+      const at_ = d.key ? from + 260 + best * 1.1 + r() * 200 : t + 150 + r() * 800;
       if (d.key) litAt.set(d.key, at_);
-      last = Math.max(last, at_ + 900);
-      play(d.el, [{ opacity: 0, offset: 0 }], { duration: 900, delay: at_, easing: 'ease-out', fill: 'backwards' });
+      last = Math.max(last, at_ + 700);
+      play(d.el, [{ opacity: 0, offset: 0 }], { duration: 700, delay: at_, easing: 'ease-out', fill: 'backwards' });
     });
     // the lines: each once both its stars are lit, a gleam crossing it from the first lit to the other
     for (const sg of segs()) {
       const ta = litAt.get(sg.a) ?? base, tb = litAt.get(sg.b) ?? base;
-      const at_ = Math.max(ta, tb) + 160 + r() * 220;
-      last = Math.max(last, at_ + 1400);
-      for (const e of [...sg.dust, sg.near].filter(Boolean)) play(e, [{ opacity: 0, offset: 0 }], { duration: 1400, delay: at_, easing: 'ease-out', fill: 'backwards' });
-      comet(sg, ta <= tb, at_ - 120, 1300, 0.55);
+      const at_ = Math.max(ta, tb) + 80 + r() * 140;
+      last = Math.max(last, at_ + 1000);
+      for (const e of [...sg.dust, sg.near].filter(Boolean)) play(e, [{ opacity: 0, offset: 0 }], { duration: 1000, delay: at_, easing: 'ease-out', fill: 'backwards' });
+      comet(sg, ta <= tb, at_ - 80, 950, 0.55);
     }
-    lines.forEach((g) => play(g, [{ opacity: 0, offset: 0 }], { duration: 2400, delay: base + 600, easing: 'ease-out', fill: 'backwards' }));
+    lines.forEach((g) => play(g, [{ opacity: 0, offset: 0 }], { duration: 1600, delay: base + 300, easing: 'ease-out', fill: 'backwards' }));
     // the twinkle starts when each thing has settled (its track begins at its resting light: no jump)
     later(twinkleAll, last + 200);
     schedule(last + 4000);
@@ -231,8 +231,22 @@ export function createLife(o) {
     if (pt && canPseudo) play(pt, [{ opacity: 0, offset: 0 }, { opacity: 0.7, offset: 0.3 }, { opacity: 0, offset: 1 }], { duration: 1700, easing: 'ease-in-out', pseudoElement: '::after' });
   }
   /** a ripple from a star out through its figure: each star after it brightens in turn, nearest first */
-  function ripple(key, k = 1) {
+  function ripple(key, k = 1, at = null) {
     if (!key) return;
+    if (at) {
+      // (hover) each star and dot answers when the wave front reaches it, the far ones less
+      for (const [to, t] of at) {
+        if (to === key) continue;
+        const d = dotOf.get(to);
+        const far = Math.max(0.35, 1 - t / 2600);
+        if (d) play(d, [{ transform: 'scale(1)' }, { transform: `scale(${(1 + 0.95 * k * far).toFixed(2)})`, offset: 0.28 }, { transform: 'scale(1)' }], { duration: 1000, delay: t, easing: 'ease-in-out' });
+        const n = nodes.get(to);
+        if (n && canPseudo && !n.node.classList.contains('is-hot')) {
+          play(n.node.querySelector('.xs-point'), [{ opacity: 0, offset: 0 }, { opacity: (0.6 * k * far).toFixed(2), offset: 0.25 }, { opacity: 0, offset: 1 }], { duration: 1400, delay: t, easing: 'ease-in-out', pseudoElement: '::after' });
+        }
+      }
+      return;
+    }
     const seen = new Set([key]);
     let front = [key], depth = 0;
     while (front.length && depth < 6) {
@@ -257,7 +271,7 @@ export function createLife(o) {
     entrance,
     rest,
     /** hover: the figure answers */
-    answer(key) { if (key) ripple(key, 0.7); },
+    answer(key, at) { if (key) ripple(key, 0.8, at || null); },
     destroy() {
       alive = false;
       for (const t of timers) clearTimeout(t);

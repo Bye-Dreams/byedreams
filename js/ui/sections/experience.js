@@ -52,7 +52,7 @@ const LINE_GAP = 11;           // a line stops this far from a named star (px at
 const DOT_GAP = 3.5;           // … and from an unnamed one
 // where labels may stand (reference frame): under the header, above the clouds' bright crowns
 const SKY = { x0: 0.035, x1: 0.965, y0: 0.10, y1: 0.615 };
-const STARS_IN = 2600;         // ms: the stars come out once the world has risen into the night
+const STARS_IN = 1300;         // ms: the stars come out once the world has risen into the night
 const HIT = 16;                // the star button's half size (css .xs-star)
 // Details: the figure eases left and a little smaller: x' = DX + K·x, y' = DY + K·y (ref frame)
 const DETAIL_FIG = { k: 0.7, dx: 0.02, dy: 0.1 };
@@ -220,7 +220,7 @@ export default function experience(kit, param) {
     for (const [k, n] of nodes) n.node.classList.toggle('is-hot', k === key);
     el.classList.toggle('has-hot', !!key);
     markLines();
-    if (key) { shimmerFrom(key); if (life) life.answer(key); }
+    if (key) { const at = shimmerFrom(key); if (life && at) life.answer(key, at); }
   }
   function onStar(key, fromKeys) {
     if (mode === 'details') { if (key !== current) { passTo(current, key); go(key); open(key, { focus: fromKeys ? 'title' : null }); } else close(); return; }
@@ -307,12 +307,43 @@ export default function experience(kit, param) {
     t.onfinish = t.oncancel = () => tail.remove();
   }
   /** Hover: a shimmer travels out along the star's own lines, and on past an unnamed star. */
+  // (2026-12-03, owner: "when I hover over one of them, the lighting shine is too uniform, I need a better like sending
+  // of those waves of the lighting shines") the light leaves the star as WAVES: a front that travels the figure at one
+  // speed (a long line takes longer than a short one), on past the stars it reaches, weakening with each; a second and
+  // a third, fainter, follow it out. Returns when the front reaches each star (ms), for the life's answer.
+  const WAVE = { speed: 0.36, depth: 4, echoes: [1, 0.5, 0.24], gap: 560, minMs: 420, maxMs: 1700 };
+  const segLen = (sg) => { if (!sg.len) { try { sg.len = sg.el.getTotalLength(); } catch { sg.len = 120; } } return sg.len || 120; };
+  let lastWave = { key: null, at: 0 };
   function shimmerFrom(key) {
-    if (still) return;
-    for (const e of adj.get(key) || []) {
-      comet(e.seg, e.fwd, 40, 900, 0.9);
-      if (!nodes.has(e.to)) for (const f of adj.get(e.to) || []) if (f.seg !== e.seg) comet(f.seg, f.fwd, 40 + 620, 900, 0.55);
+    if (still) return null;
+    const now = performance.now();
+    if (lastWave.key === key && now - lastWave.at < 1400) return null;     // (a jittery hover does not stack waves)
+    lastWave = { key, at: now };
+    const arrive = new Map([[key, 0]]);
+    const fired = new Set();
+    const q = [{ node: key, t: 0, depth: 0, str: 1 }];
+    while (q.length) {
+      q.sort((x, y) => x.t - y.t);
+      const c = q.shift();
+      if (c.depth >= WAVE.depth) continue;
+      for (const e of adj.get(c.node) || []) {
+        if (fired.has(e.seg)) continue;
+        fired.add(e.seg);
+        const dur = Math.max(WAVE.minMs, Math.min(WAVE.maxMs, segLen(e.seg) / WAVE.speed));
+        const t = c.t + Math.random() * 70;
+        const str = c.str * (c.depth === 0 ? 1 : nodes.has(c.node) ? 0.6 : 0.78);
+        WAVE.echoes.forEach((k, w) => {
+          if (w && c.depth > 1) return;                 // the echoes stay near the star
+          comet(e.seg, e.fwd, 30 + t + w * WAVE.gap, dur * (1 + w * 0.18), Math.min(1, str * k));
+        });
+        const tArr = t + dur * 0.78;
+        if (!arrive.has(e.to) || arrive.get(e.to) > tArr) {
+          arrive.set(e.to, tArr);
+          q.push({ node: e.to, t: tArr, depth: c.depth + 1, str });
+        }
+      }
     }
+    return arrive;
   }
   /** Details: the chosen star's figure lights, its lines drawing in from the far ends toward it. */
   function lightFigure(key, { draw = true } = {}) {
@@ -798,6 +829,19 @@ export default function experience(kit, param) {
     focusTarget: group,
     destroy() { if (life) life.destroy(); if (hole) { hole.destroy(); if (window.__xsBlackHole === hole.stats) delete window.__xsBlackHole; } },
     setParam(p) { applyParam(p); },
+    /** (2026-12-03, owner: "when I click right on experience, it's supposed to bring me to the next most recent
+     *  experience, unless I am already at the end then it just goes back to the first") the header's Experience link
+     *  while Experience is open: the next chapter in the details' order (newest role first, then Education), wrapping */
+    navAgain() {
+      if (narrowView() || !cycle.length) return false;
+      const i = mode === 'details' && current ? cycle.findIndex((c) => c.key === current) : -1;
+      const nx = cycle[(i + 1) % cycle.length];
+      if (!nx) return false;
+      if (mode === 'details' && current && current !== nx.key) passTo(current, nx.key);
+      go(nx.key);
+      open(nx.key);
+      return true;
+    },
     /** Esc: closes the details first, then the shell's (back to the cove) */
     onKey(e) {
       if (e.key !== 'Escape' || mode !== 'details') return false;

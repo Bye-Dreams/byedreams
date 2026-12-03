@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { VERT, FRAG } from './shore-shader.js';
 import { swellClock, crestStrength } from '../water-waves.js';
+import { setGustPulse } from '../../lib/wind-field.js';
 
 const DIR = 'assets/shore/';
 const FILES = { bg: 'bg.webp', fg: 'fg.webp', mask: 'mask.webp', sky: 'sky.webp' };
@@ -59,6 +60,23 @@ export const options = {
   view: { position: [0, EYE, 0], target: [0, EYE + 100 * Math.tan(PITCH), -100], fov: (2 * Math.atan(TAN_V) * 180) / Math.PI },
 };
 
+/** meta.shore {n, y[]} → the shader's 128 samples (frame y, −1 where no sea is seen) */
+function shoreLine(sh) {
+  const out = new Float32Array(128).fill(-1);
+  if (!sh || !Array.isArray(sh.y) || !sh.y.length) return out;
+  for (let k = 0; k < 128; k++) {
+    const u = (k / 127) * (sh.y.length - 1), i = Math.floor(u), j = Math.min(i + 1, sh.y.length - 1);
+    const a = sh.y[i], b = sh.y[j];
+    out[k] = a < 0 || b < 0 ? Math.max(a, b) : a + (b - a) * (u - i);
+  }
+  return out;
+}
+
+// (v2, owner: "I need the wind stuff as well with like the small wind, stronger wind etc, esp with loading in we do a
+// stronger") one gust front through the near grass: the strongest as the site first opens on the shore, a lighter one
+// each time the way back from a world has finished (the field's own small and bigger winds run on between)
+const GUST = { first: { k: 1.2, speed: 5.2, from: 10 }, back: { k: 0.8, speed: 4.6, from: 6 } };
+
 export async function create(ctx) {
   const { env, renderer, camera, scene } = ctx;
   const [meta, tex] = await Promise.all([loadMeta(), loadAll()]);
@@ -77,6 +95,8 @@ export async function create(ctx) {
     uTele: { value: new THREE.Vector4(0.72, 0.59, 0.05, 0) },
     uPx: { value: new THREE.Vector2(1 / tex.bg.image.width, 1 / tex.bg.image.height) },
     uGustPulse: { value: new THREE.Vector4(0, 0, 0, 0) },
+    // the waterline across the frame (tools/shore_layers.py meta.shore): where the breaking waves run up to
+    uShoreY: { value: shoreLine(meta.shore) },
   };
   const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms, depthTest: false, depthWrite: false });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
@@ -146,6 +166,13 @@ export async function create(ctx) {
   if (!env.uniforms.uWaveCycle) env.uniforms.uWaveCycle = { value: 0 };
   const clk = {};
   let lastCycle = null, heldT = null;
+  let firstGust = false;
+  const gust = (g) => {
+    const t = uniforms.uTime.value;
+    uniforms.uGustPulse.value.set(t, g.k, g.speed, g.from);
+    try { setGustPulse(t, g.k, g.speed, g.from); } catch { /* the sound's twin is optional */ }
+  };
+  offs.push(env.on('world:arrived', (d) => { if (!d || !d.name) gust(GUST.back); }));
 
   function update(dt, tIn) {
     const still = env.motion === 'still' || (env.motion == null && env.reducedMotion);
@@ -154,6 +181,7 @@ export async function create(ctx) {
     const t = heldT;
     uniforms.uTime.value = t;
     uniforms.uMotion.value = still ? 0 : 1;
+    if (!firstGust && !still && document.documentElement.dataset.stage === 'live') { firstGust = true; gust(GUST.first); }
     uniforms.uDrift.value = (t * DRIFT) % 1;
     hover.tele += (hover.target - hover.tele) * (1 - Math.exp(-dt / (hover.target ? 0.35 : 0.8)));
     uniforms.uHover.value = hover.tele;
@@ -163,10 +191,12 @@ export async function create(ctx) {
     const swash = phase < 0.22 ? phase / 0.22 : Math.max(0, 1 - (phase - 0.22) / 0.63);
     env.uniforms.uWave.value.set(phase, clk.period, S, 0.24 * S * swash);
     env.uniforms.uWaveCycle.value = clk.n;
-    if (lastCycle !== null && clk.n !== lastCycle && !still && env.emit) {
-      env.emit('wave:break', { position: new THREE.Vector3(4, 0, -53), strength: S, kind: 'shore' });
+    // (v2b: two sets per swell cycle reach the waterline, at phase 0 and 0.5: the surf's sound breaks with each)
+    const half = clk.n * 2 + (phase >= 0.5 ? 1 : 0);
+    if (lastCycle !== null && half !== lastCycle && !still && env.emit) {
+      env.emit('wave:break', { position: new THREE.Vector3(4, 0, -53), strength: S * (half % 2 ? 0.8 : 1), kind: 'shore' });
     }
-    lastCycle = clk.n;
+    lastCycle = half;
     if (!env.view || env.view.refRect !== rect.__ref) { rect.__ref = env.view && env.view.refRect; refreshAll(); }
   }
   function render() {

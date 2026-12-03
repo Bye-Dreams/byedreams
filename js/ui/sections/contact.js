@@ -188,6 +188,11 @@ export default function contact(kit, param) {
           body: JSON.stringify({ ...(F.extra || {}), name, email, message, subject, _subject: subject, _replyto: email }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        // (FormSubmit answers 200 with { success: 'false', message } when it refuses, e.g. before the address is
+        // activated: that is a failure too)
+        let reply = null;
+        try { reply = await res.json(); } catch { /* a service that answers without JSON */ }
+        if (reply && (reply.success === false || reply.success === 'false')) throw new Error(reply.message || 'refused');
         say(ST.sent || 'Sent.', 'ok');
         clearForm();
       } catch (err) {

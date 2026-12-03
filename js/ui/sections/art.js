@@ -65,7 +65,7 @@
 //  Styles: css/s-art.css (wall) and css/s-painting.css (viewer), scoped under .sx--art.
 // ─────────────────────────────────────────────────────────────────────────────
 import contentDefault from '../../content.js';
-import { h, s, icon, reveal, reducedMotion, registerContent, registerSurface, contentMoved, EASE, EASE_OUT, MOTION } from './shared.js';
+import { h, s, icon, reveal, reducedMotion, registerContent, registerSurface, contentMoved, EASE, EASE_OUT, EASE_GESTURE, MOTION } from './shared.js';
 import { sceneBackdrop } from '../scene-backdrop.js';
 import { isAnyPopoverOpen } from '../popover.js';
 
@@ -905,20 +905,20 @@ export default function art(kit, param) {
       for (const n of [shade, wallGroup]) anim(n, [{ opacity: 0 }, { opacity: 1 }], { duration: MOTION.still, delay, fill: 'backwards' });
       return;
     }
-    anim(shade, [{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay, fill: 'backwards' });
-    anim(hairline, [{ opacity: 0, transform: 'scaleX(.6)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: delay + 80, fill: 'backwards' });
+    anim(shade, [{ opacity: 0 }, { opacity: 1 }], { duration: 760, delay, fill: 'backwards' });
+    anim(hairline, [{ opacity: 0, transform: 'scaleX(.6)' }, { opacity: 1, transform: 'none' }], { duration: 1200, delay: delay + 120, easing: EASE_GESTURE, fill: 'backwards' });
     // One stagger for the whole hang, from the line: the wall text first (shared.reveal 'horizon':
     // the name unclips upward, the Instagram line and the count downward), then the works in view
     // open outward from the horizon, 50 ms apart. (reveal() adds the switch delay on its own.)
-    const START = 260;
+    const START = 360;
     reveal([title.firstChild, title.lastChild], { from: 'horizon', delay: START, stagger: 0 });
     items.filter((it) => it.box && it.box.x < wall.scrollLeft + innerWidth).forEach((it, n) => {
       const c = Math.max(0, Math.min(100, ((hz - it.box.y) / it.box.h) * 100));   // the line, in % of the work's height
       anim(it.btn, [{ clipPath: `inset(${c.toFixed(1)}% 0 ${(100 - c).toFixed(1)}% 0)`, opacity: 0.5 }, { clipPath: 'inset(0)', opacity: 1 }],
         { duration: MOTION.reveal, delay: delay + START + (n + 1) * MOTION.stagger, fill: 'backwards' });
     });
-    anim(rail, [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: delay + 500, fill: 'backwards' });
-    for (const b of [wPrev, wNext]) anim(b, [{ opacity: 0 }, { opacity: getComputedStyle(b).opacity }], { duration: 700, delay: delay + 560, fill: 'backwards' });
+    anim(rail, [{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: delay + 700, fill: 'backwards' });
+    for (const b of [wPrev, wNext]) anim(b, [{ opacity: 0 }, { opacity: getComputedStyle(b).opacity }], { duration: 900, delay: delay + 760, fill: 'backwards' });
   }
 
   // ------------------------------------------------------------ start

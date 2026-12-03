@@ -94,6 +94,7 @@ const STRIP = 18;                // at most this many images in the front page's
 const BRIEF_WORKS = 6;           // the simple Overview's few paintings (as many of these as fit whole)
 const SLOT = { move: 6, guard: 300, rest: 350 };     // the slot as a way back (same rules as the cove's dismissal)
 const EASE_OUT = 'cubic-bezier(.5,0,.75,.2)';
+const EASE_GESTURE = 'cubic-bezier(.33,0,.12,1)';   // shared.js EASE_GESTURE: a gentle start, a long settle
 const STATUS_WORD = { current: 'now' };   // no 'upcoming' (v10, owner: Link Logistics is a full role everywhere)
 // The phone's still, per hour (assets/poster/, written by tools/make_posters.py): a portrait still of
 // the arch, sea and beach (<phase>-phone.jpg) on phones, the landscape poster (its -blur placeholder
@@ -164,7 +165,7 @@ export function resumeList(site) {
 
 function createListView(el) {
   const site = content.site || {};
-  const sections = (content.sections || []).filter((sec) => sectionAvailable(content, sec.id));
+  const sections = (content.sections || []).filter((sec) => sec.page !== false && sectionAvailable(content, sec.id));
   const links = site.links || {};
   const resumes = resumeList(site);
   const A = content.art || {};
@@ -327,7 +328,9 @@ function createListView(el) {
           h('span', { class: 'lv-b-title' }, n.title)))),
         // (owner Part W: "remove this and put more... at the end") the kinds are gone; the last row is the way
         // into Notes itself
-        h('li', null, coveLink('#notes', { class: 'lv-b-row lv-b-row--note lv-b-row--more' },
+        // (2026-12-03, owner: "when I click More.. in the notes for overview, it should bring me directly into the notes
+        // page with the interface of notes open into the first notes")
+        h('li', null, coveLink(noteRows[0] && noteRows[0].slug ? `#notes/${encodeURIComponent(noteRows[0].slug)}` : '#notes', { class: 'lv-b-row lv-b-row--note lv-b-row--more' },
           h('span', { class: 'lv-b-idx', 'aria-hidden': 'true' }), h('span', { class: 'lv-b-title' }, 'More\u2026'))))) : null;
     let art = null;
     if (sectionAvailable(content, 'art') && pieces.length) {
@@ -693,7 +696,7 @@ function createListView(el) {
   //  feels smooth") while the slot shows the live scene it is never a held frame: full rate while the view
   //  slides into its framing (MOVE_MS after opening), then the throttled live rate (0.85, main.js THROTTLE)
   let moveUntil = 0, moveTimer = 0;
-  const MOVE_MS = 900;
+  const MOVE_MS = 1200;
   function coverage() {
     // (Part U: on the simple Overview the scene is the whole page's background: seen wherever it scrolls)
     if (!(openFlag && wide.matches && slotMode() === 'live' && (slotSeen || isSimple()))) return 1;
@@ -944,6 +947,7 @@ function createListView(el) {
   // = sections/shared.js projectSlug (kept local: this file must not pull in the sections module)
   const projectSlug = (p) => (p && (p.slug || String(p.title || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''))) || '';
 
+  let warmed = false;
   function open({ section = null, instant = false, push = false, top = false, view: want = 'overview' } = {}) {
     if (!built) build();
     if (openFlag) { if (section) scrollToSection(section); return; }
@@ -1071,9 +1075,20 @@ function createListView(el) {
     if (reducedMotion()) { play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); return; }
     const page = el.querySelector('.lv-page');
     if (wide.matches && page) {
-      play(page, [{ transform: 'translateY(48vh)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 1 }], { duration: 560, easing: EASE });
-      play(slot, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: EASE });
-    } else play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: EASE });
+      // a shorter rise on a longer, gentler curve (was 48vh in 560 ms on EASE, which read as a snap).
+      // The page's first layout and raster (~0.4 s on a cold open) used to swallow most of the rise, so it
+      // read as a jump: hold it barely visible where it starts, let that first frame be paid, then rise.
+      const from = { transform: 'translateY(22vh)', opacity: 0.01 };
+      const held = [play(page, [from, from], { duration: 1e6, fill: 'forwards' }),
+        play(slot, [{ opacity: 0 }, { opacity: 0 }], { duration: 1e6, fill: 'forwards' })];
+      void page.offsetHeight;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        held.forEach((x) => { try { x && x.cancel(); } catch { /* gone */ } });
+        if (!openFlag) return;
+        play(page, [{ transform: 'translateY(22vh)', opacity: 0.01 }, { transform: 'translateY(4vh)', opacity: 0.85, offset: 0.55 }, { transform: 'none', opacity: 1 }], { duration: 940, easing: EASE_GESTURE });
+        play(slot, [{ opacity: 0 }, { opacity: 1 }], { duration: 720, delay: 120, easing: EASE_GESTURE, fill: 'backwards' });
+      }));
+    } else play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 560, easing: EASE });
   }
 
   function close({ keepHistory = false, fromHistory = false } = {}) {
@@ -1115,9 +1130,9 @@ function createListView(el) {
       html.classList.add('lv-settling');
       html.classList.remove('lv-shift');                   // #scene eases back (css transition)
       const top = page.getBoundingClientRect().top;
-      play(page, [{ transform: 'none' }, { transform: `translateY(${Math.max(0, innerHeight - top)}px)` }], { duration: 460, easing: EASE_OUT, fill: 'forwards' });
-      anim = play(el, [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 460, fill: 'forwards' });
-    } else anim = play(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: EASE_OUT, fill: 'forwards' });
+      play(page, [{ transform: 'none' }, { transform: `translateY(${Math.round(Math.max(0, innerHeight - top) * 0.45)}px)` }], { duration: 720, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' });
+      anim = play(el, [{ opacity: 1 }, { opacity: 0.9, offset: 0.35 }, { opacity: 0 }], { duration: 720, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
+    } else anim = play(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: EASE_OUT, fill: 'forwards' });
     const done = () => {
       finish();
       html.classList.remove('lv-settling');
@@ -1175,5 +1190,28 @@ function createListView(el) {
     coverage,
     configure(next) { Object.assign(cfg, next || {}); applyConfig(); },
     setMusic(ctl) { musicCtl = ctl || null; paintMusic(); },
+    warm,
   };
+
+  /** (2026-12-03) Pays the page's one-time cost before anyone asks for it: the first open used to spend
+   *  ~0.3 s on its first layout, raster, fonts and thumbnails, a stall that swallowed most of the rise. Built and shown
+   *  for a few frames at 1 % opacity, inert, untouchable (ui.js calls this under the loader, or once the site idles). */
+  async function warm() {
+    if (openFlag || warmed) return;
+    warmed = true;
+    try {
+      if (!built) build();
+      if (openFlag) return;
+      el.style.opacity = '0.01'; el.style.pointerEvents = 'none'; el.inert = true;
+      el.hidden = false;
+      void el.offsetHeight;
+      const imgs = [...el.querySelectorAll('img')].filter((i) => i.getClientRects().length);
+      imgs.forEach((i) => { i.loading = 'eager'; });
+      const frames = new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+      await Promise.race([Promise.all([frames, ...imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : null))]), new Promise((r) => setTimeout(r, 2500))]);
+    } catch { /* best effort */ } finally {
+      el.style.opacity = ''; el.style.pointerEvents = ''; el.inert = false;
+      if (!openFlag) el.hidden = true;
+    }
+  }
 }

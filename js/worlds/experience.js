@@ -67,7 +67,8 @@ const TAN_H = Math.tan((HFOV / 2) * Math.PI / 180), TAN_V = TAN_H * 9 / 16;
 const POLE = [-0.22, 0.95, -0.22];
 const ROT_AMP = 5 * Math.PI / 180, ROT_T = 7200;
 // pass 1's sky and galaxy: the galaxy canvas in the reference frame (x0, y0, w, h; pass 1's experience-sky.js GALAXY)
-const PAINTED = { sky: 'sky.webp', galaxy: 'painted/milkyway.webp' };
+// (2026-12-03) the galaxy: tools/experience_galaxy.py (ESO/S. Brunier's panorama, the centre and its dust lanes, in colour)
+const PAINTED = { sky: 'sky.webp', galaxy: 'painted/milkyway2.webp' };
 const GALAXY = [-0.25, -0.5, 1.5, 1.5];
 // the clouds' slide to the right (reference widths per second; v11t, owner: "the experience clouds should move
 // faster-ish as well, just slightly slower than contact", then "maybe slightly slower"): the middle rows at
@@ -192,19 +193,24 @@ void main() {
   vec2 guv = vec2(gp.x, 1.0 - gp.y);
   float g = 0.0;
   if (uHasGalaxy > 0.5) {
-    g = toLinear(texture(tGalaxy, guv).rrr).r;
-    float gw = toLinear(textureLod(tGalaxy, guv, 4.0).rrr).r;   // the band's wide soft glow
-    float gin = step(0.0, gp.x) * step(gp.x, 1.0) * step(0.0, gp.y) * step(gp.y, 1.0) * (1.0 - smoothstep(0.30, 0.50, y));
-    g *= gin; gw *= gin;
-    vec3 galC = mix(S(118.0, 136.0, 200.0), S(192.0, 200.0, 228.0), smoothstep(0.25, 0.75, g));
-    sky += (galC * g * 0.085 + S(100.0, 116.0, 186.0) * gw * 0.06) * uStarsIn * (1.0 - 0.4 * clamp(haze, 0.0, 1.0));
+    // (2026-12-03, owner: "a better looking galaxy") the band in its own colour (the core warm, the arms cooler, the
+    // dust lanes dark), graded a little toward the night's blue, with a broad soft glow around it
+    vec3 gc = toLinear(texture(tGalaxy, guv).rgb);
+    vec3 gwc = toLinear(textureLod(tGalaxy, guv, 4.5).rgb);
+    float gin = step(0.0, gp.x) * step(gp.x, 1.0) * step(0.0, gp.y) * step(gp.y, 1.0) * (1.0 - smoothstep(0.40, 0.60, y));
+    gc *= gin; gwc *= gin;
+    g = clamp(luma(gc) * 2.4, 0.0, 1.0);
+    float gw = luma(gwc) * 2.4;
+    vec3 tint = vec3(0.84, 0.92, 1.14);
+    sky += (gc * tint * 0.23 + S(92.0, 112.0, 190.0) * gw * 0.09) * uStarsIn * (1.0 - 0.4 * clamp(haze, 0.0, 1.0));
   }
   // the unresolved stars, denser along the band (CSS px on the tangent plane: they turn with the sky)
   float pxPerTan = 0.5 * uRef.z * uRes.x / uDpr / uTan.x;
   vec2 P = T * pxPerTan;
-  float dens = clamp(g * 1.6, 0.0, 1.0);
-  float fieldD = dust(P, 4.0, 0.02 + 0.45 * dens, 3.1, 0.008)
-               + dust(P + 1.7, 7.0, 0.05 + 0.25 * dens, 7.7, 0.009);
+  float dens = clamp(g * 1.8, 0.0, 1.0);
+  float fieldD = dust(P, 4.0, 0.02 + 0.75 * dens, 3.1, 0.010)
+               + dust(P + 1.7, 7.0, 0.05 + 0.45 * dens, 7.7, 0.011)
+               + dust(P * 0.5 + 9.3, 3.0, 0.35 * dens * dens, 5.3, 0.006);
   float extS = 1.0 - smoothstep(0.42, 0.66, y);
   sky += S(205.0, 214.0, 255.0) * fieldD * extS * uStarsIn;
 
@@ -234,7 +240,12 @@ void main() {
     float hzY = uSeaF.x + 0.035 - uSeaSettle.x * settle;
     sky += vec3(0.0045, 0.0085, 0.0200) * exp(-max(hzY - y, 0.0) / 0.06) * smoothstep(hzY + 0.25, hzY, y);
     vec4 cF = seaGrad(tSeaF, seaPoint(uSeaF, ref, uSeaSettle.x * settle));
-    sky = sky * (1.0 - cF.a) + toLinear(cF.rgb);
+    // (2026-12-03, owner: "some of the clouds towards background are more gray and dull than the same saturation /
+    // colour scale") the far belt graded into the near layers' moonlit blue: its grey lifted back to their saturation
+    vec3 fL = toLinear(cF.rgb);
+    float fl = luma(fL);
+    fL = max(mix(vec3(fl), fL, 1.22) * vec3(0.90, 0.97, 1.06) * 0.95, 0.0);
+    sky = sky * (1.0 - cF.a) + fL;
     // thin veils of stratus over the far deck and just above it: long faint streaks, drifting between the far and the
     // middle layers' rates (soft, moonlit, never more than a breath of white)
     {
@@ -276,7 +287,7 @@ const STAR_VERT = /* glsl */`
 in vec3 dir;                   // unit vector, view frame at rest
 in vec2 mc;                    // magnitude, colour index (B-V)
 out vec3 vColor;
-out float vSigma, vSize;
+out float vSigma, vSize, vSpike;
 uniform mat3 uRot;
 uniform vec2 uTan;
 uniform vec4 uRef;
@@ -302,7 +313,7 @@ void main() {
   float mag = mc.x, bv = mc.y;
   float id = float(gl_VertexID);
   float f = pow(10.0, -0.4 * (mag - 1.0));                  // flux, 1 at magnitude 1
-  float I = clamp(0.60 * pow(f, 0.48), 0.0, 1.1);            // perceptual
+  float I = clamp(0.70 * pow(f, 0.5), 0.0, 1.5);             // perceptual (2026-12-03: "some more sharper stars")
   I *= 1.0 - 0.80 * smoothstep(4.6, 7.6, mag);               // the faintest only as a fine dust (35: a clean sky)
   // extinction toward the cloud line (thicker air), and the stars come out on the way in
   float ext = 1.0 - smoothstep(0.50, 0.68, ref.y);
@@ -330,14 +341,16 @@ void main() {
   vColor = col * I * k * ext * uStarsIn * (1.0 - cover);
   float scale = clamp(uRes.y / uDpr / 900.0, 0.8, 1.4) / max(uRef.w, 0.75);
   // (v11t, owner: the stars "really high quality": crisp points, about a pixel across, not soft discs)
-  vSigma = (0.40 + 0.30 * clamp(pow(f, 0.28), 0.0, 1.6)) * clamp(scale, 0.9, 1.25) * uDpr;   // device px
-  vSize = ceil(vSigma * 7.0) + 1.0;
+  vSigma = (0.34 + 0.30 * clamp(pow(f, 0.28), 0.0, 1.6)) * clamp(scale, 0.9, 1.25) * uDpr;   // device px
+  // the few brightest: four faint, fine diffraction spikes (a lens's, not a cartoon's)
+  vSpike = smoothstep(2.6, 0.4, mag) * ext * (1.0 - cover);
+  vSize = max(ceil(vSigma * 7.0) + 1.0, vSpike > 0.01 ? ceil(26.0 * clamp(scale, 0.9, 1.25) * uDpr) : 0.0);
   gl_PointSize = vSize;
 }`;
 const STAR_FRAG = /* glsl */`
 precision highp float;
 in vec3 vColor;
-in float vSigma, vSize;
+in float vSigma, vSize, vSpike;
 out vec4 outColor;
 void main() {
   vec2 p = (gl_PointCoord - 0.5) * vSize;
@@ -346,6 +359,12 @@ void main() {
   // a small natural glow under the brightest (tiny: never a halo)
   float glow = 0.05 * exp(-r2 / (2.0 * 9.0 * vSigma * vSigma));
   vec3 c = vColor * (core + glow * smoothstep(0.6, 1.2, max(vColor.r, vColor.b)));
+  if (vSpike > 0.01) {
+    float w2 = 2.0 * (0.45 * vSigma) * (0.45 * vSigma);
+    float L = 0.5 * vSize;
+    float sp = exp(-p.y * p.y / w2) * pow(max(0.0, 1.0 - abs(p.x) / L), 2.2) + exp(-p.x * p.x / w2) * pow(max(0.0, 1.0 - abs(p.y) / L), 2.2);
+    c += vColor * sp * 0.22 * vSpike;
+  }
   // display-space light (additive over the sky's sRGB): a perceptual encode of the linear intensity
   outColor = vec4(pow(c, vec3(1.0 / 2.2)) * 0.95, 1.0);
 }`;

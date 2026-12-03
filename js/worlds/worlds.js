@@ -126,6 +126,7 @@ const LOADERS = {
   contact: () => import('./contact.js'),
   experience: () => import('./experience.js'),
   notes: () => import('./notes.js'),            // v11: the moonlit canopy (owner reference 38)
+  music: () => import('./music.js'),            // 2026-12-03: the rooftop balcony and its record player
 };
 // v11: sections drawn OVER whatever is on screen (the cove or a world) instead of replacing it. Opening one
 // keeps the current world (its state, its DOM beneath: router.js keeps the section under it) and closing
@@ -490,9 +491,13 @@ const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
  *  passage has finished: the side now on screen is fully revealed. The world gets its strong gust (def.gust(ctx):
  *  Contact's hill blow, Notes' gust through the grass, the plants and the tree), and 'world:arrived' {name} is said
  *  for the cove's own wind (js/world/wind.js: name null). Never under Still / reduced motion. */
-function arrived(name) {
+function gustNow(name, next) {
+  if (isStill() || !next || cur !== next || typeof next.def.gust !== 'function') return false;
+  try { next.def.gust(next.ctx); return true; } catch (err) { warn(`${name}.gust threw:`, err); return false; }
+}
+function arrived(name, gusted = false) {
   if (isStill()) return;
-  if (name && cur && cur.name === name && typeof cur.def.gust === 'function') {
+  if (!gusted && name && cur && cur.name === name && typeof cur.def.gust === 'function') {
     try { cur.def.gust(cur.ctx); } catch (err) { warn(`${name}.gust threw:`, err); }
   }
   try { env.emit('world:arrived', { name: name || null }); } catch { /* env without a bus */ }
@@ -610,6 +615,7 @@ async function passage(name, def, from, sectionId, loading = null) {
   const next = await enterNext(name, def, from, { fromCove: !from, layerOpacity: 1, instant: kind === 'clouds' });
   // v11 Part T: the in-scene blow goes into the new world's scene now, held (invisible) under the closed veil so the
   // world's first frames compile it; it starts when the veil has opened (below). Never under Still / reduced motion.
+  let gusted = false;
   const blowing = !!(next && BLOWS[name] && typeof def.blowTarget === 'function' && !isStill() && sceneBlow());
   if (blowing) { try { await blow.start(name, def.blowTarget(), { hold: true }); } catch (err) { warn('scene blow failed:', err); } }
   if (clouds && next) drawPass();
@@ -619,6 +625,8 @@ async function passage(name, def, from, sectionId, loading = null) {
   if (clouds) {
     if (pass) pass.t0 = performance.now();
     if (def.onEntrance) { try { def.onEntrance('parting', timing.revealMs); } catch { /* the view's own */ } }
+    // (2026-12-03) the arrival gust blows WITH the parting (the wind carries the clouds off), not a beat after it
+    gusted = gustNow(name, next);
     await sleep(timing.revealMs);
     if (def.onEntrance) { try { def.onEntrance(null, 0); } catch { /* the view's own */ } }
   }
@@ -629,7 +637,7 @@ async function passage(name, def, from, sectionId, loading = null) {
   if (comp) comp.release();
   if (blowing && cur === next) blow.go();      // the overlay has opened: the gust comes through the scene
   layer.remove();
-  if (cur === next && next) { publish('up'); arrived(name); }
+  if (cur === next && next) { publish('up'); arrived(name, gusted); }
 }
 
 // ---------------------------------------------------------------- v11 Part V: everything ready before the first click
