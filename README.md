@@ -22,7 +22,7 @@ someone else's work is credited below and in full, file by file, in [`assets/CRE
 ### Music
 
 Each scene plays its own music (`js/audio/audio-music.js`). These tracks belong to their composers and publishers;
-they are used here, credited, in a personal non-commercial portfolio, and will be taken down on request.
+they are used here, credited, in a personal non-commercial portfolio.
 
 | scene | track | composer / artist | from |
 |---|---|---|---|
@@ -53,7 +53,7 @@ The recorded wind, grass and leaf beds the scenes do play are CC BY 4.0 Freesoun
 
 `assets/private/notes/cloud-owner-*.webp` (not shown by the site) and the concept images behind
 `assets/cove-plate/` and the Experience sky were supplied by me as references; their original sources are not
-known. If one of them is yours, tell me and I will credit or remove it.
+known.
 
 ### Shared-alike files
 
