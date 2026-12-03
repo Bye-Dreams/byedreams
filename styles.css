@@ -617,6 +617,82 @@ html[data-phase="blue"] #loader[data-wash~="3"] .w3 { opacity: .9; }
 html[data-phase="blue"] .ld-horizon-fill { background: #dfe5ee; opacity: .6; }
 html[data-intro="quick"] .ld-horizon-fill { background: #f2eee6; opacity: .7; box-shadow: 0 1px 0 rgb(0 0 0 / .18); }
 #loader.is-done .ld-horizon-fill { opacity: 0; transition-delay: .3s; }
+/* owner 2026-12-03 ("make the loading block's line a cloud, like the same one as our cursor as well as our art load
+   thingy"): a small cloud rides the head of the line, the cursor's own art drawn exactly as the Art wall's rail
+   thumb (css/s-art.css .art-rail-cloud). Its track is the line's box without the line's feathering mask (which
+   would clip it). */
+.ld-cloudtrack { position: absolute; z-index: 3; left: 33%; right: 16%; top: calc(var(--horizon) * 100%); height: 1px; pointer-events: none; }
+.ld-cloud {
+  position: absolute; top: -8px; left: calc(var(--p0, 0) * 100%); width: 32px; height: 17px; margin-left: -16px;
+  background: url('assets/cursor/frames/m0@2x.png') no-repeat -1.03px -13.4px / 41.3px 41.3px;
+  opacity: .88; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45));
+  transition: left .6s var(--ease), opacity .6s var(--ease);
+}
+#loader.is-done .ld-cloud { opacity: 0; transition-delay: .3s; }
+
+/* The intro film (owner 2026-12-03, "This Way Home" brief Part I; html[data-intro="film"], js/ui/film.js): the owner's
+   artworks, defocused, crossfaded (opacity / transform / filter only). The title block is HTML text (never baked
+   into an image): the name, then the tagline, then "Loading" and a thin line whose head is the cursor's cloud. */
+.ld-film, .ld-title, .ld-skip { display: none; }
+html[data-intro="film"] #loader { background: #050a16; transition-duration: 1.6s; }
+html[data-intro="film"] .ld-art { display: none; }
+html[data-intro="film"]:not([data-stage="live"]) #site-header { opacity: 0; }
+html[data-intro="film"] .ld-film { display: block; position: absolute; inset: 0; overflow: hidden; background: #050a16; }
+.fm-shot { position: absolute; inset: -3%; opacity: 0; transition: opacity 2.2s cubic-bezier(.45, 0, .25, 1); will-change: opacity, transform, filter; }
+.fm-shot img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
+/* 1 grass: the sky through the grass, deeply out of focus, settling a little */
+.fm-grass { filter: blur(16px) brightness(.9); transform: scale(1.06); transition: opacity 2.2s cubic-bezier(.45, 0, .25, 1), filter 4.5s ease-out, transform 7s ease-out; }
+.ld-film[data-step="grass"] .fm-grass { opacity: 1; filter: blur(5px) brightness(.9); transform: scale(1.02); }
+/* 2-3 the bridge picture: first its storm clouds, close; then it pulls back to the whole offshore view */
+.fm-bridge { transform-origin: 74% 34%; transform: scale(2.1); filter: blur(12px) brightness(.85);
+  transition: opacity 2.4s cubic-bezier(.45, 0, .25, 1), transform 3.6s cubic-bezier(.5, 0, .2, 1), filter 3.6s cubic-bezier(.5, 0, .2, 1); }
+.ld-film[data-step="clouds"] .fm-bridge { opacity: 1; transform: scale(1.9); filter: blur(10px) brightness(.85); transition-duration: 2.4s, 6s, 4s; }
+.ld-film[data-step="bridge"] .fm-bridge { opacity: 1; transform: scale(1.0); filter: blur(2.5px) brightness(.92); }
+/* 4 the waves, close; a slow drift while it holds */
+.fm-waves { transform: scale(1.08) translateX(1%); filter: blur(5px); transition: opacity 2.4s cubic-bezier(.45, 0, .25, 1), transform 14s linear, filter 3s ease-out; }
+.ld-film[data-step="waves"] .fm-waves { opacity: 1; transform: scale(1.0) translateX(-1%); filter: blur(2px); }
+/* 5 near-black deep blue */
+.fm-dark { position: absolute; inset: 0; background: #050a16; opacity: 0; transition: opacity 1.4s cubic-bezier(.45, 0, .25, 1); }
+.ld-film.is-dark .fm-dark { opacity: 1; }
+.ld-film.is-skipped .fm-shot, .ld-film.is-skipped .fm-dark { transition-duration: .8s; }
+/* the title block, centred a little above the middle (reference 10) */
+html[data-intro="film"] .ld-title {
+  display: block; position: absolute; left: 0; right: 0; top: 41%; z-index: 4; text-align: center; color: #eef0f4;
+  pointer-events: none; text-shadow: 0 1px 14px rgb(4 8 20 / .55);
+}
+.ld-title p { margin: 0; transition: opacity 1.6s cubic-bezier(.45, 0, .25, 1); }
+.ld-name { font: 400 clamp(22px, 1.6vw, 30px)/1.2 var(--f-serif); letter-spacing: .2em; padding-left: .2em; opacity: 0; }
+.ld-tag, .ld-label { position: absolute; left: 0; right: 0; font: italic 400 clamp(14px, .95vw, 17px)/1.4 var(--f-serif); opacity: 0; }
+.ld-tag { top: 2.6em; letter-spacing: .12em; padding-left: .12em; }
+.ld-label { top: 3.4em; font-size: clamp(12px, .8vw, 14px); letter-spacing: .24em; padding-left: .24em; }
+.ld-title[data-step] .ld-name { opacity: .95; }
+.ld-title[data-step="clouds"] .ld-tag { opacity: .85; }
+.ld-title[data-step="bridge"] .ld-label, .ld-title[data-step="waves"] .ld-label { opacity: .78; }
+.ld-title[data-step="dark"] p { opacity: 0; transition-duration: .9s; }
+.ld-bar { position: absolute; left: 50%; width: clamp(150px, 11vw, 210px); transform: translateX(-50%); top: 7.4em; height: 1px;
+  opacity: 0; transition: opacity 1.6s cubic-bezier(.45, 0, .25, 1); }
+.ld-title[data-step="bridge"] .ld-bar, .ld-title[data-step="waves"] .ld-bar { opacity: 1; }
+.ld-title[data-step="dark"] .ld-bar { opacity: 0; transition-duration: .9s; }
+.ld-bar::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, transparent, rgb(238 240 244 / .28) 12%, rgb(238 240 244 / .28) 88%, transparent); }
+.ld-bar-fill { position: absolute; inset: 0; background: linear-gradient(to right, rgb(238 240 244 / 0), rgb(246 247 250 / .9));
+  transform: scaleX(var(--fp, 0)); transform-origin: left center; transition: transform .8s cubic-bezier(.45, 0, .25, 1); }
+.ld-bar-cloud {
+  position: absolute; top: -8px; left: calc(var(--fp, 0) * 100%); width: 32px; height: 17px; margin-left: -16px;
+  background: url('assets/cursor/frames/m0@2x.png') no-repeat -1.03px -13.4px / 41.3px 41.3px;
+  opacity: .9; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45));
+  transition: left .8s cubic-bezier(.45, 0, .25, 1);
+}
+html[data-intro="film"] .ld-skip:not([hidden]) {
+  display: block; position: absolute; left: 50%; transform: translateX(-50%); bottom: -6px;
+  font: 450 13px/1.3 var(--f-sans); letter-spacing: .06em; color: #eef0f4; opacity: .55; padding: 6px 10px;
+  transition: opacity .25s var(--ease);
+}
+html[data-intro="film"] .ld-skip:hover, html[data-intro="film"] .ld-skip:focus-visible { opacity: 1; }
+html[data-intro="film"] .ld-foot { color: #eef0f4; }
+html[data-intro="film"] .ld-foot a, html[data-intro="film"] .ld-foot button { text-shadow: var(--halo); }
+/* reduced motion: crossfades only */
+html.film-rm .fm-shot { transform: none !important; transition: opacity 1s linear !important; }
+html.film-rm .fm-grass, html.film-rm .fm-bridge, html.film-rm .fm-waves { filter: blur(4px) brightness(.9) !important; }
 
 /* Colour poster (quick intro, or behind a section opened during loading). When the drawing hands
    over to the poster mid-load (the visitor opened a section or closed the page), the pencil and
@@ -805,7 +881,7 @@ html[data-intro="list"] .ld-foot, html[data-stage="live"] .ld-foot, html.section
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   #loader { transition-duration: .4s; }
-  .ld-wash, .ld-horizon-fill { transition-duration: .2s !important; }
+  .ld-wash, .ld-horizon-fill, .ld-cloud { transition-duration: .2s !important; }
   .ld-wash { transition-delay: 0s !important; }
   #section-root, #section-root > .section-layer.is-leaving, .ctx-label, .ui-cue, .ui-backlink, .set-word::after, .set-stop-word::after { transition-duration: var(--dur-still) !important; transition-delay: 0s !important; }
   .ctx-leader, #ui-horizon, .u-ink, .u-grad::before { transition-duration: var(--dur-still) !important; transition-delay: 0s !important; }

@@ -197,7 +197,10 @@ const TIERS = {
   medium: { tier: 'medium', maxPixelRatio: 1.0, renderScale: 0.75, minScale: 0.7, maxScale: 1, shadowMapSize: 1536, reflectionScale: 0.35, volumetricSteps: 0, volumetricScale: 0.5, bloom: true, dof: false, caveVoxel: 0.85, waterSegments: 256, particleScale: 0.7, maxPointLights: 3, msaa: 0 },
   low: { tier: 'low', maxPixelRatio: 1.0, renderScale: 0.7, minScale: 0.5, maxScale: 0.85, shadowMapSize: 1024, reflectionScale: 0, volumetricSteps: 0, volumetricScale: 0.5, bloom: false, dof: false, caveVoxel: 1.1, waterSegments: 160, particleScale: 0.4, maxPointLights: 2, msaa: 0 },
 };
-const TIER_ORDER = ['high', 'medium', 'low'];
+// owner 2026-12-03: "default the quality to only high, no medium or low": every visit renders at the high tier; the adaptive
+// controller may still lower the render scale within high (TIERS.high minScale), never the tier. ?q= / ?tier= (dev) still force one.
+const ONLY_TIER = 'high';
+const TIER_ORDER = ONLY_TIER ? [ONLY_TIER] : ['high', 'medium', 'low'];
 const CAMERA_NEAR = 0.5, CAMERA_FAR = 6000;   // metres (see the camera set-up in boot)
 const SCALE_STEPS = [1, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5];
 const THROTTLE = { overlay: 0.85, hold: 0.98, fps: 15 };
@@ -473,7 +476,7 @@ function detectTier(renderer) {
   else if (env.isTouch) tier = 'low';                        // large touch tablets that still get the 3D view
   else if (/RTX|GTX 1[6-9]|GTX [2-9]\d|Radeon RX|Radeon Pro|Quadro|Arc\(TM\) A\d|Apple M\d (Pro|Max|Ultra)/i.test(gpu)) tier = 'high';
   if (navigator.deviceMemory && navigator.deviceMemory < 4) tier = 'low';
-  return { tier, gpu };
+  return { tier: ONLY_TIER || tier, gpu };
 }
 
 // import() that is retried once after a network failure (a refused / dropped connection fails the
@@ -687,7 +690,7 @@ async function boot() {
   if (rawCave) {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem('grotto:settings') || '{}').quality; } catch { /* storage blocked */ }
-    const seedTier = forced || (TIERS[saved] ? saved : det.tier);
+    const seedTier = forced || ONLY_TIER || (TIERS[saved] ? saved : det.tier);
     const t0 = performance.now();
     let bytesIn = false;
     const seeded = seedCaveCache(seedTier, () => { bytesIn = true; })
@@ -1403,10 +1406,10 @@ async function boot() {
   function retryLive() {
     ad.staticRetried = true;
     resumeLive();
-    setTier('low', 'adaptive');   // where it gave up; a quiet spell can climb from here (tier up)
+    setTier(ONLY_TIER || 'low', 'adaptive');   // where it gave up; a quiet spell can climb from here (tier up)
     ad.trialFailed = false; ad.quietSince = 0;
     settle(2500);
-    log({ scale: env.renderScale, tier: 'low', reason: 'static still: trying live rendering again' });
+    log({ scale: env.renderScale, tier: env.quality.tier, reason: 'static still: trying live rendering again' });
   }
 
   // ---- motion (lead decision B): 'still' renders a converged still and stops; 'live' resumes ------------
@@ -1437,7 +1440,7 @@ async function boot() {
     if (!changed || changed.includes('time')) settleTimeOfDay();   // stills: run the ease, then a new still
     if (forced) return;
     const s = (d && d.settings) || env.settings || {};
-    const mode = TIERS[s.quality] ? s.quality : 'auto';
+    const mode = !ONLY_TIER && TIERS[s.quality] ? s.quality : 'auto';   // (ONLY_TIER: a saved tier is ignored)
     if (mode === qs.mode && loop.mode !== 'static') return;   // re-choosing anything leaves the still
     qs.mode = mode;
     const tier = mode === 'auto' ? qs.detected : mode;

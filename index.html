@@ -63,10 +63,10 @@
     html[data-still-world] .ld-art { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: none; }
     html[data-still-world] .ld-art > img.ld-poster { object-fit: cover; }
     html[data-still-world] .ld-art > img.ld-poster { transition: opacity .45s cubic-bezier(.45, 0, .25, 1); }
-    html[data-still-world] .ld-horizon { display: none; }
+    html[data-still-world] .ld-horizon, html[data-still-world] .ld-cloudtrack { display: none; }
     /* (LOADER_STILL 'always': the loading line comes back on the Notes still, drawn along the far valley's ridge
        between the trees, where the cove's horizon line ran on its drawing) */
-    html[data-still-world="notes"] .ld-horizon { display: block; left: 36.5%; right: 34.5%; top: 67.6%; }
+    html[data-still-world="notes"] .ld-horizon, html[data-still-world="notes"] .ld-cloudtrack { display: block; left: 36.5%; right: 34.5%; top: 67.6%; }
     html[data-still-world] #loader { background: #000; }   /* (v11 final: no blurred placeholder: black, then the sharp still fades in) */
     html[data-restore] #loader { z-index: 2147483000; }
     html[data-restore="hold"] #ui-root > :not(#loader) { opacity: 0 !important; pointer-events: none !important; }
@@ -93,6 +93,20 @@
         <img class="ld-line" alt="" decoding="async" onload="this.classList.add('is-loaded')">
         <img class="ld-poster" alt="" decoding="async" onload="this.classList.add('is-loaded')">
         <span class="ld-horizon"><span class="ld-horizon-fill"></span></span>
+        <span class="ld-cloudtrack"><span class="ld-cloud"></span></span>
+      </div>
+      <!-- The first-visit intro film (html[data-intro="film"], js/ui/film.js): the owner's artworks, defocused. -->
+      <div class="ld-film" aria-hidden="true">
+        <div class="fm-shot fm-grass" data-shot="grass"><img alt="" decoding="async" data-src="assets/intro/grass.webp"></div>
+        <div class="fm-shot fm-bridge" data-shot="bridge"><img alt="" decoding="async" data-src="assets/intro/bridge.webp"></div>
+        <div class="fm-shot fm-waves" data-shot="waves"><img alt="" decoding="async" data-src="assets/intro/waves.webp"></div>
+        <div class="fm-dark"></div>
+      </div>
+      <div class="ld-title">
+        <p class="ld-name">Jester Yang</p>
+        <p class="ld-tag">For My Dreams, Maybe.</p>
+        <p class="ld-label">Loading</p>
+        <span class="ld-bar" aria-hidden="true"><span class="ld-bar-fill"></span><span class="ld-bar-cloud"></span></span>
       </div>
     </div>
 
@@ -103,6 +117,7 @@
     <div class="ld-foot">
       <a class="ld-portfolio" href="?list=1" data-ui="open-list">View portfolio<span aria-hidden="true">→</span></a>
       <p class="ld-note" hidden></p>
+      <button class="ld-skip" type="button" hidden>Skip intro</button>
       <button class="ld-sound" type="button" data-ui="sound" aria-pressed="false">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z"/><path class="ld-sound-waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" opacity=".25"/></svg>
         <span class="ld-sound-label">Sound off</span>
@@ -166,6 +181,11 @@
     // first visit) shows the Notes still under the loader; 'world' = only a world's own address shows its still;
     // 'notes' = a world's address shows its still, the home cove's loader the Notes still.
     var LOADER_STILL = 'always';
+    // FILM (owner 2026-12-03, "This Way Home" brief Part I): a first visit to the home plays the intro film
+    // (js/ui/film.js) instead; it is never replayed (localStorage 'grotto:film'); ?intro=film forces it, ?intro=quick
+    // skips it. Deep links, reloads on a route and ?autostart keep the still.
+    var FILM = true, filmSeen = false;
+    try { filmSeen = !!(ls && ls.getItem('grotto:film')); } catch (e) { /* private mode */ }
     var WORLD_STILLS = { notes: '#1f263d', contact: '#333b54', experience: '#263761' };   // the worlds with a still (v11 final: the loader stays black until it is in, no blurred placeholder)
     var navType = ''; try { var nav = performance.getEntriesByType('navigation')[0]; navType = (nav && nav.type) || ''; } catch (e) { /* older browser */ }
     var hm = /^#([a-z]+)(?:\/|$)/.exec(location.hash || '');
@@ -175,6 +195,8 @@
     if ((mode === 'sketch' || mode === 'quick') && hm) { restore = restore || 'section'; if (WORLD_STILLS.hasOwnProperty(hm[1])) stillWorld = restoreWorld = hm[1]; }
     else if ((mode === 'sketch' || mode === 'quick') && !restore && LOADER_STILL === 'notes') { stillWorld = 'notes'; mode = 'quick'; }
     if ((mode === 'sketch' || mode === 'quick') && LOADER_STILL === 'always') { stillWorld = 'notes'; mode = 'quick'; }
+    if (FILM && mode === 'quick' && !restore && !hm && q.get('intro') !== 'quick' && q.get('autostart') !== '1'
+        && (q.get('intro') === 'film' || !filmSeen)) { mode = 'film'; stillWorld = ''; }
     if ((cove === 'painted' || cove === 'classic') && mode !== 'list' && !isFinite(clk) && !NAMED[todName] && !isFinite(tod)) { phase = 'blue'; still = 'blue'; }   // v11b: the built painted cove is blue hour only; v11h: the classic cove too (the phone page is unchanged)
     if (restore) d.setAttribute('data-restore', 'hold');
     if (restore && restoreWorld) d.setAttribute('data-restore-world', restoreWorld);   // (the world being restored, whatever still shows)
@@ -184,7 +206,7 @@
     d.setAttribute('data-phase', phase);
     d.setAttribute('data-stage', 'loading');
     // Only a page that will build the 3D world preloads three.js (see PIPELINE:PRELOAD above).
-    if (mode === 'sketch' || mode === 'quick') {
+    if (mode === 'sketch' || mode === 'quick' || mode === 'film') {
       var pre = document.createElement('link');
       pre.rel = 'modulepreload';
       pre.href = 'js/vendor/three/build/three.module.min.js';
@@ -228,7 +250,7 @@
       import('./js/ui/listview.js').then(function (m) {
         var lv = m.getListView();
         if (reason) lv.configure({ fallbackReason: reason });
-        else if (mode === 'sketch' || mode === 'quick') lv.configure({ canClose: true });   // the intro waits behind it
+        else if (mode === 'sketch' || mode === 'quick' || mode === 'film') lv.configure({ canClose: true });   // the intro waits behind it
         else if (mode === 'list' && !mobile) lv.configure({ worldDeferred: true });       // desktop, no scene yet: offers "View the cove"
         // (v11z: a reloaded Overview / Resume reopens the view it was on: history.state survives the reload)
         var view = !e && !reason && restore === 'list' && history.state && history.state.lvView === 'resume' ? 'resume' : 'overview';
@@ -241,7 +263,7 @@
     });
     if (mode === 'list' || restore === 'list') openList();
     // Watchdog (last resort: three.js is served from this site).
-    if (mode === 'sketch' || mode === 'quick') {
+    if (mode === 'sketch' || mode === 'quick' || mode === 'film') {
       var gaveUp = false;
       var started = function () {
         var l = $('#loader');
@@ -282,6 +304,7 @@
     });
   })();
   </script>
+  <script src="js/ui/film.js"></script>
   <noscript>
     <main class="noscript">
       <h1>Jester Yang</h1>

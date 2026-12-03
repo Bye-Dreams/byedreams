@@ -12,6 +12,8 @@
 //            (identical framing, 1.1 s). Blue hour uses pale graphite on slate paper.
 //    quick   returning visitors (localStorage 'grotto:visited'), deep links and
 //            ?autostart: the colour poster at once, a faint progress line, 0.45 s fade.
+//    film    (owner 2026-12-03) a first visit to the home: the intro film of the owner's artworks
+//            (js/ui/film.js drives it; ready() waits until it has gone dark, then fades into the scene).
 //    list    phones / narrow windows / ?list=1: no intro, the list view is the site.
 //  Nothing waits on purpose: no minimum durations, no fake percentages.
 //
@@ -94,8 +96,10 @@ export function createLoader({ env, layout }) {
 
   function paint(v) {
     if (!el) return;
-    fill.style.setProperty('--p0', v.toFixed(4));
+    // (on the art box: the line's fill and its cloud, styles.css .ld-cloud, both read it)
+    (art || fill).style.setProperty('--p0', v.toFixed(4));
     el.setAttribute('aria-valuenow', String(Math.round(v * 100)));
+    if (window.__introFilm) window.__introFilm.progress(v);
     let level = '';
     for (const [at, lv] of WASH_STEPS) if (v >= at) level = lv;
     if (reducedMotion() && level) level = v >= 0.88 ? '1 2 3' : '';
@@ -158,12 +162,18 @@ export function createLoader({ env, layout }) {
     el.classList.add('is-done');
     const rm = reducedMotion();
     const sketch = html.dataset.intro === 'sketch';
+    const film = html.dataset.intro === 'film' && window.__introFilm;
     // Let the line finish and the wash settle for a breath (the scene already renders below).
     if (sketch && !rm) await new Promise((r) => setTimeout(r, 450));
+    // the intro film plays its remaining shots (faster now) and goes dark first (js/ui/film.js)
+    if (film) {
+      await window.__introFilm.finish();
+      try { localStorage.setItem('grotto:film', String(Date.now())); } catch { /* private mode */ }
+    }
     html.dataset.stage = 'live';
     el.classList.add('is-gone');
     try { localStorage.setItem('grotto:visited', String(Date.now())); } catch { /* private mode */ }
-    const ms = rm ? 400 : sketch ? 1100 : 450;
+    const ms = rm ? 400 : sketch ? 1100 : film ? 1600 : 450;
     setTimeout(() => { el.hidden = true; state = 'gone'; resolveShown(); }, ms + 60);
     return shown;
   }
@@ -178,7 +188,7 @@ export function createLoader({ env, layout }) {
         if (state !== 'loading' || !note) return;
         note.textContent = 'The 3D view is still loading.';
         note.hidden = false;
-      }, SLOW_MS);
+      }, html.dataset.intro === 'film' ? SLOW_MS + 14000 : SLOW_MS);   // (the film's own shots run ~13 s)
     }
   }
 

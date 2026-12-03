@@ -292,7 +292,8 @@ export function createSettingsPanel(store, env) {
     h('section', { class: 'set-grp' }, head(ids.motion, 'Motion'), motion.group, motionNote),
     h('section', { class: 'set-grp', 'aria-labelledby': ids.sound }, head(ids.sound, 'Sound'),
       switchRow(ids.ambient, 'Ambient', sound), switchRow(ids.music, 'Music', music), vols, soundNote),
-    h('section', { class: 'set-grp' }, head(ids.quality, 'Graphics'), quality.group, qualityNote));
+    // owner 2026-12-03: high quality only (js/main.js ONLY_TIER), so there is nothing to choose: the group is hidden
+    h('section', { class: 'set-grp', hidden: true }, head(ids.quality, 'Graphics'), quality.group, qualityNote));
 
   function syncQuality() {
     const q = env.quality;
