@@ -38,9 +38,10 @@ export const TOD_CLOCK = { golden: 0.54, blue: 0.68, dawn: 0.95, day: 0.54, nigh
 // module list from it; posterBase is where that cove's loading posters live (assets/poster/ = classic).
 // v11b: 'plate' = the first v11 pass (owner plate 36 composited, js/world/plate/) kept as a third variant: it
 // runs as a painted-family cove (env.cove 'painted', env.coveVariant 'plate'; same module list and sound).
-const COVES = ['painted', 'classic', 'plate'];
+// 2026-12-03: 'shore' = "This Way Home" (js/world/shore/, docs/BRIEF_SHORE.md), the home: painted-family too.
+const COVES = ['painted', 'classic', 'plate', 'shore'];
 const coveVariant = COVES.includes(params.get('cove')) ? params.get('cove') : COVES.includes(site && site.cove) ? site.cove : 'painted';
-const cove = coveVariant === 'plate' ? 'painted' : coveVariant;
+const cove = coveVariant === 'plate' || coveVariant === 'shore' ? 'painted' : coveVariant;
 const v3 = ([x, y, z]) => ({ x, y, z }), rgb = (r, g, b) => ({ r, g, b });
 const keyDir = v3(LIGHT.sunDay);
 const keyColor = rgb(1.0, 0.93, 0.82);
@@ -66,8 +67,8 @@ export const env = {
   // ---- config [main]
   params,
   cove,                                                          // v11: 'painted' | 'classic' (above)
-  coveVariant,                                                   // v11b: 'painted' | 'classic' | 'plate'
-  posterBase: cove === 'classic' ? 'assets/poster/' : coveVariant === 'plate' ? 'assets/poster/plate/' : 'assets/poster/painted/',
+  coveVariant,                                                   // v11b: 'painted' | 'classic' | 'plate' | 'shore'
+  posterBase: cove === 'classic' ? 'assets/poster/' : coveVariant === 'plate' ? 'assets/poster/plate/' : coveVariant === 'shore' ? 'assets/poster/shore/' : 'assets/poster/painted/',
   flags: {
     debug: params.has('debug'),
     autostart: params.get('autostart') === '1',

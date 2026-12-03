@@ -177,7 +177,8 @@ const PAINTED_MODULES = [
   ['lighting', './world/lighting.js', 90, ['ui']],
   ['wind', './world/wind.js', 2, ['ui']],
   ['post', './fx/post.js', 60, ['ui', 'camera']],
-  ['cove', env.coveVariant === 'plate' ? './world/plate/index.js' : './world/painted/index.js', 600, ['lighting', 'wind', 'camera']],   // v11b: ?cove=plate = the first pass
+  // v11b: ?cove=plate = the first pass; 2026-12-03: 'shore' = "This Way Home" (the home: site.cove)
+  ['cove', env.coveVariant === 'plate' ? './world/plate/index.js' : env.coveVariant === 'shore' ? './world/shore/index.js' : './world/painted/index.js', 600, ['lighting', 'wind', 'camera']],
   ['interaction', './interaction/interaction.js', 1, ['cove']],
   ['audio', './audio/audio.js', 5, ['cove', 'post']],
 ];

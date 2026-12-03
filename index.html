@@ -111,7 +111,7 @@
         <p class="ld-name">Jester Yang</p>
         <p class="ld-tag">For My Dreams, Maybe.</p>
         <p class="ld-label">Loading</p>
-        <span class="ld-bar" aria-hidden="true"><span class="ld-bar-fill"></span><span class="ld-bar-cloud"></span></span>
+        <span class="ld-bar" aria-hidden="true"><span class="ld-bar-fill"></span><span class="ld-bar-head"><span class="ld-bar-cloud"></span></span></span>
       </div>
     </div>
 
@@ -169,8 +169,8 @@
     // must equal site.cove. The painted cove's posters, pencil drawing and washes live in
     // assets/poster/painted/ (tools/cove_painted_posters.py); PAINTED_SKETCH = false would open its first
     // visit on the quick intro instead of the drawing.
-    var COVE_DEFAULT = 'classic', PAINTED_SKETCH = true;
-    var cove = q.get('cove') === 'classic' || q.get('cove') === 'painted' || q.get('cove') === 'plate' ? q.get('cove') : COVE_DEFAULT;
+    var COVE_DEFAULT = 'shore', PAINTED_SKETCH = true;
+    var cove = q.get('cove') === 'classic' || q.get('cove') === 'painted' || q.get('cove') === 'plate' || q.get('cove') === 'shore' ? q.get('cove') : COVE_DEFAULT;
     var mode = q.get('poster') === '1' ? 'poster'
       : (mobile || q.get('list') === '1' || innerWidth < 760) ? 'list'
       : (visited || q.get('autostart') === '1' || /^#[a-z]/.test(location.hash) || (cove === 'painted' && !PAINTED_SKETCH)) ? 'quick' : 'sketch';
@@ -187,10 +187,13 @@
     // 'notes' = a world's address shows its still, the home cove's loader the Notes still.
     var LOADER_STILL = 'always';
     // FILM (owner 2026-12-03, "This Way Home" brief Part I; then "when I refresh it goes back to old version of
-    // loading, fix"): every 3D page load plays the intro film (js/ui/film.js) instead of the still: the home from its
-    // first shot, a reload / deep link on a route (html[data-film="short"]) from the bridge. ?intro=quick or
+    // loading, fix" and "if we already loaded everything from first time and user is just refreshing, then we only
+    // load through the second image"): every 3D page load plays the intro film (js/ui/film.js) instead of the still:
+    // the whole film the first time (localStorage 'grotto:film' unset, or ?intro=film), the first two images after
+    // that (html[data-film="repeat"]), the bridge alone on a reload / deep link on a route ("short"). ?intro=quick or
     // ?autostart keep the old still.
-    var FILM = true;
+    var FILM = true, filmSeen = false;
+    try { filmSeen = !!(ls && ls.getItem('grotto:film')); } catch (e) { /* private mode */ }
     var WORLD_STILLS = { notes: '#1f263d', contact: '#333b54', experience: '#263761' };   // the worlds with a still (v11 final: the loader stays black until it is in, no blurred placeholder)
     var navType = ''; try { var nav = performance.getEntriesByType('navigation')[0]; navType = (nav && nav.type) || ''; } catch (e) { /* older browser */ }
     var hm = /^#([a-z]+)(?:\/|$)/.exec(location.hash || '');
@@ -203,6 +206,7 @@
     if (FILM && mode === 'quick' && q.get('intro') !== 'quick' && q.get('autostart') !== '1') {
       mode = 'film'; stillWorld = '';
       if (restore) d.setAttribute('data-film', 'short');
+      else if (filmSeen && q.get('intro') !== 'film') d.setAttribute('data-film', 'repeat');
     }
     if ((cove === 'painted' || cove === 'classic') && mode !== 'list' && !isFinite(clk) && !NAMED[todName] && !isFinite(tod)) { phase = 'blue'; still = 'blue'; }   // v11b: the built painted cove is blue hour only; v11h: the classic cove too (the phone page is unchanged)
     if (restore) d.setAttribute('data-restore', 'hold');
@@ -219,7 +223,7 @@
       pre.href = 'js/vendor/three/build/three.module.min.js';
       document.head.appendChild(pre);
     }
-    var base = cove === 'painted' ? 'assets/poster/painted/' : cove === 'plate' ? 'assets/poster/plate/' : 'assets/poster/', $ = function (sel) { return document.querySelector(sel); };
+    var base = cove === 'painted' ? 'assets/poster/painted/' : cove === 'plate' ? 'assets/poster/plate/' : cove === 'shore' ? 'assets/poster/shore/' : 'assets/poster/', $ = function (sel) { return document.querySelector(sel); };
     if (mode === 'sketch') {
       $('.ld-line').src = base + 'line.webp';
       $('#loader').style.setProperty('--ld-wash', 'url(' + base + still + '-wash.webp)');

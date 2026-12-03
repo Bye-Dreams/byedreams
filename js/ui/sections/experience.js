@@ -44,6 +44,7 @@
 import { h, s, typeset, fmtRange, narrowView, reveal, reducedMotion, slugify, smoothWheel } from './shared.js';
 import { chaptersOf, figureOf } from '../../worlds/experience-sky.js';
 import { createBlackHole } from './blackhole.js';
+import { createLife } from './experience-life.js';
 
 const LABEL_GAP = 20;          // star centre → label edge (px at 900 tall): room for the leader
 const LABEL_CLEAR = 14;        // px kept between labels, stars and lines
@@ -219,7 +220,7 @@ export default function experience(kit, param) {
     for (const [k, n] of nodes) n.node.classList.toggle('is-hot', k === key);
     el.classList.toggle('has-hot', !!key);
     markLines();
-    if (key) shimmerFrom(key);
+    if (key) { shimmerFrom(key); if (life) life.answer(key); }
   }
   function onStar(key, fromKeys) {
     if (mode === 'details') { if (key !== current) { passTo(current, key); go(key); open(key, { focus: fromKeys ? 'title' : null }); } else close(); return; }
@@ -762,22 +763,31 @@ export default function experience(kit, param) {
 
   kit.onLayout(layout);
   layout();
+  // the constellation's life (js/ui/sections/experience-life.js): twinkle, the way in at dusk, rare events
+  const life = still || narrowView() ? null : createLife({
+    el, nodes,
+    dots: [...minorDots.map((d) => ({ el: d, key: d.dataset.key })), ...looseDots.map((d) => ({ el: d, key: null }))],
+    segs: () => segs, adj, comet, lines: [baseG],
+    quiet: () => mode === 'details', hot: () => hot,
+  });
 
   // ------------------------------------------------------------ entrance: the stars come out
   const deep = parseParam(param);
   if (!kit.instant && !narrowView() && !deep) {
     const base = still ? 0 : STARS_IN;
+    if (life) life.entrance(base);
     const fadeIn = (node, delay, dur) => node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: still ? 160 : dur, delay: still ? 0 : delay, easing: 'ease-out', fill: 'backwards' });
-    [...nodes.values()].forEach((n, i) => {
+    if (!life) [...nodes.values()].forEach((n, i) => {
       fadeIn(n.node.querySelector('.xs-point'), base + i * 140, 900);
       fadeIn(n.label, base + 800 + i * 90, 700);
     });
-    fadeIn(dots, base + 200, 1400);
-    if (!still) {
+    if (!life) fadeIn(dots, base + 200, 1400);
+    if (life) { /* (the lines join up star by star: experience-life.js) */ } else if (!still) {
       // the lines come in as a slow fade, not drawn (a drawing head reads as a meteor)
       [baseG, dustG, nearG].forEach((g, i) => g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1500, delay: base + 300 + i * 120, easing: 'ease-out', fill: 'backwards' }));
     } else fadeIn(svg, 0, 160);
   } else if (!kit.instant && narrowView()) reveal(list, { from: 'horizon' });
+  else if (life) life.rest();
   // a deep link (#experience/<role>) opens its details at once (canonicalised if it names nothing)
   if (param && !deep) kit.route(null, { replace: true });
   else if (deep && !narrowView()) applyParam(param);
@@ -786,7 +796,7 @@ export default function experience(kit, param) {
     coverage: 0.3,
     surface: 'scene',
     focusTarget: group,
-    destroy() { if (hole) { hole.destroy(); if (window.__xsBlackHole === hole.stats) delete window.__xsBlackHole; } },
+    destroy() { if (life) life.destroy(); if (hole) { hole.destroy(); if (window.__xsBlackHole === hole.stats) delete window.__xsBlackHole; } },
     setParam(p) { applyParam(p); },
     /** Esc: closes the details first, then the shell's (back to the cove) */
     onKey(e) {

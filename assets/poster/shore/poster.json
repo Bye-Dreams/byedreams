@@ -1,0 +1,13 @@
+{
+ "stamp": "shore",
+ "phases": {
+  "golden": 0.68,
+  "blue": 0.68,
+  "dawn": 0.68
+ },
+ "size": [
+  1920,
+  1080
+ ],
+ "url": "tools/shore_layers.py (the composited plates)"
+}

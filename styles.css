@@ -631,94 +631,88 @@ html[data-intro="quick"] .ld-horizon-fill { background: #f2eee6; opacity: .7; bo
 #loader.is-done .ld-cloud { opacity: 0; transition-delay: .3s; }
 
 /* The intro film, the site's loader (owner 2026-12-03, "This Way Home" brief Part I; html[data-intro="film"],
-   js/ui/film.js): the owner's artworks whole and still, at one steady blur (never zoomed), each crossfading in over
-   the last; movement from layers the compositor animates (mist, motes, grain, a breathing light). The title block is
-   HTML text: the name, then the tagline, then "Loading" and a thin line whose head is the cursor's cloud. */
+   js/ui/film.js): the owner's artworks whole and still, blurred once offline (tools/make_intro.py), each crossfading
+   in over the last; movement from layers the compositor animates (mist, motes, grain, a breathing light). Smooth by
+   construction: only transform / opacity move, each moving thing on its own layer, no blend modes, no filters. The
+   title block is HTML text: the name, the tagline, "Loading" and a thin line whose head carries the cursor's cloud. */
 .ld-film, .ld-title, .ld-skip { display: none; }
 html[data-intro="film"] #loader { background: #050a16; transition-duration: 1.8s; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
 html[data-intro="film"] .ld-art { display: none; }
 html[data-intro="film"]:not([data-stage="live"]) #site-header { opacity: 0; }
 html[data-intro="film"] .ld-film { display: block; position: absolute; inset: 0; overflow: hidden; background: #050a16; --soft: cubic-bezier(.42, 0, .25, 1); }
-.fm-shot { position: absolute; inset: -5%; opacity: 0; transition: opacity 3.2s var(--soft); }
+.fm-shot { position: absolute; inset: 0; opacity: 0; transition: opacity 3.2s var(--soft); will-change: opacity; transform: translateZ(0); }
 .fm-shot.is-in { opacity: 1; }
-.fm-shot img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none;
-  filter: blur(max(9px, .62vw)) brightness(.86) saturate(.95); }
+.fm-shot img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
 /* mist: two wide banks of soft light drifting across at different speeds */
-.fm-mist { position: absolute; left: 0; top: 0; width: 200%; height: 100%; z-index: 100; pointer-events: none; mix-blend-mode: screen; opacity: 0;
-  transition: opacity 4s var(--soft); will-change: transform; }
+.fm-mist { position: absolute; left: 0; top: 0; width: 200%; height: 100%; z-index: 100; pointer-events: none; opacity: 0;
+  transition: opacity 4s var(--soft); will-change: transform, opacity; }
 .ld-film.is-on .fm-mist { opacity: 1; }
 .fm-mist.m1 { background:
-    radial-gradient(ellipse 18% 22% at 12% 64%, rgb(150 170 215 / .10), transparent 70%),
-    radial-gradient(ellipse 22% 16% at 37% 74%, rgb(140 160 205 / .09), transparent 70%),
-    radial-gradient(ellipse 16% 20% at 62% 60%, rgb(150 170 215 / .10), transparent 70%),
-    radial-gradient(ellipse 22% 16% at 87% 74%, rgb(140 160 205 / .09), transparent 70%);
+    radial-gradient(ellipse 18% 22% at 12% 64%, rgb(150 170 215 / .075), transparent 70%),
+    radial-gradient(ellipse 22% 16% at 37% 74%, rgb(140 160 205 / .065), transparent 70%),
+    radial-gradient(ellipse 16% 20% at 62% 60%, rgb(150 170 215 / .075), transparent 70%),
+    radial-gradient(ellipse 22% 16% at 87% 74%, rgb(140 160 205 / .065), transparent 70%);
   animation: fm-drift 70s linear infinite; }
 .fm-mist.m2 { background:
-    radial-gradient(ellipse 26% 30% at 20% 38%, rgb(120 140 190 / .07), transparent 70%),
-    radial-gradient(ellipse 20% 24% at 52% 50%, rgb(120 140 190 / .06), transparent 70%),
-    radial-gradient(ellipse 26% 30% at 70% 38%, rgb(120 140 190 / .07), transparent 70%);
+    radial-gradient(ellipse 26% 30% at 20% 38%, rgb(120 140 190 / .05), transparent 70%),
+    radial-gradient(ellipse 20% 24% at 52% 50%, rgb(120 140 190 / .045), transparent 70%),
+    radial-gradient(ellipse 26% 30% at 70% 38%, rgb(120 140 190 / .05), transparent 70%);
   animation: fm-drift 120s linear infinite; }
 @keyframes fm-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
-/* motes: soft points of light carried on the wind */
+/* motes (js/ui/film.js animates each one) */
 .fm-motes { position: absolute; inset: 0; z-index: 101; pointer-events: none; opacity: 0; transition: opacity 3s var(--soft); }
 .ld-film.is-on .fm-motes { opacity: 1; }
-.fm-motes i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%;
-  background: radial-gradient(circle, rgb(225 232 248 / .9), rgb(200 212 240 / .35) 45%, transparent 72%);
-  opacity: 0; will-change: transform, opacity; animation: fm-mote var(--t) ease-in-out var(--d) infinite; }
-@keyframes fm-mote {
-  0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  25% { opacity: var(--a); }
-  70% { opacity: calc(var(--a) * .7); }
-  100% { transform: translate3d(var(--dx), var(--dy), 0); opacity: 0; }
-}
+.fm-motes i { position: absolute; border-radius: 50%; opacity: 0; will-change: transform, opacity;
+  background: radial-gradient(circle, rgb(225 232 248 / .9), rgb(200 212 240 / .35) 45%, transparent 72%); }
 /* grain and a slow breathing of the light */
-.fm-grain { position: absolute; inset: -50%; z-index: 102; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: fm-grain 1.2s steps(6) infinite; }
+.fm-grain { position: absolute; inset: -12%; z-index: 102; pointer-events: none; opacity: .055; will-change: transform;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8  0 0 0 0 .84  0 0 0 0 .92  0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: fm-grain 1.1s steps(5) infinite; }
 @keyframes fm-grain {
-  0% { transform: translate3d(0, 0, 0); } 17% { transform: translate3d(-4%, 3%, 0); } 33% { transform: translate3d(3%, -5%, 0); }
-  50% { transform: translate3d(-6%, -2%, 0); } 67% { transform: translate3d(5%, 4%, 0); } 83% { transform: translate3d(-2%, 6%, 0); } 100% { transform: translate3d(0, 0, 0); }
+  0% { transform: translate3d(0, 0, 0); } 20% { transform: translate3d(-4%, 3%, 0); } 40% { transform: translate3d(3%, -5%, 0); }
+  60% { transform: translate3d(-6%, -2%, 0); } 80% { transform: translate3d(5%, 4%, 0); } 100% { transform: translate3d(0, 0, 0); }
 }
-.fm-breath { position: absolute; inset: 0; z-index: 103; pointer-events: none;
+.fm-breath { position: absolute; inset: 0; z-index: 103; pointer-events: none; will-change: opacity;
   background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 40%, rgb(3 6 16 / .55) 100%);
   animation: fm-breath 9s ease-in-out infinite alternate; }
 @keyframes fm-breath { from { opacity: .7; } to { opacity: 1; } }
 /* near-black deep blue at the end */
-.fm-dark { position: absolute; inset: 0; z-index: 110; background: #050a16; opacity: 0; transition: opacity 1.8s var(--soft); }
+.fm-dark { position: absolute; inset: 0; z-index: 110; background: #050a16; opacity: 0; transition: opacity 1.8s var(--soft); will-change: opacity; }
 .ld-film.is-dark .fm-dark { opacity: 1; }
-/* the title block, a little above the middle (reference 10); each line arrives out of a soft blur */
+/* the title block, a little above the middle (reference 10); each line rises into place as it fades in */
 html[data-intro="film"] .ld-title {
   display: block; position: absolute; left: 0; right: 0; top: 41%; z-index: 4; text-align: center; color: #eef0f4;
   pointer-events: none; text-shadow: 0 1px 14px rgb(4 8 20 / .55);
 }
-.ld-title p { margin: 0; opacity: 0; filter: blur(6px); transform: translate3d(0, 5px, 0);
-  transition: opacity 2.2s cubic-bezier(.42, 0, .25, 1), filter 2.2s cubic-bezier(.42, 0, .25, 1), transform 2.6s cubic-bezier(.3, 0, .2, 1); }
+.ld-title p { margin: 0; opacity: 0; transform: translate3d(0, 6px, 0); will-change: opacity, transform;
+  transition: opacity 2.2s cubic-bezier(.42, 0, .25, 1), transform 2.8s cubic-bezier(.3, 0, .2, 1); }
 .ld-name { font: 400 clamp(22px, 1.6vw, 30px)/1.2 var(--f-serif); letter-spacing: .2em; padding-left: .2em; }
 .ld-tag, .ld-label { position: absolute; left: 0; right: 0; font: italic 400 clamp(14px, .95vw, 17px)/1.4 var(--f-serif); }
 .ld-tag { top: 2.6em; letter-spacing: .12em; padding-left: .12em; }
 .ld-label { top: 3.4em; font-size: clamp(12px, .8vw, 14px); letter-spacing: .24em; padding-left: .24em; }
 .ld-title[data-step] .ld-name,
 .ld-title[data-step="tag"] .ld-tag,
-.ld-title[data-step="bridge"] .ld-label, .ld-title[data-step="waves"] .ld-label { filter: blur(0); transform: none; }
+.ld-title[data-step="bridge"] .ld-label, .ld-title[data-step="waves"] .ld-label { transform: none; }
 .ld-title[data-step] .ld-name { opacity: .95; }
 .ld-title[data-step="tag"] .ld-tag { opacity: .85; }
 .ld-title[data-step="bridge"] .ld-label, .ld-title[data-step="waves"] .ld-label { opacity: .78; }
-.ld-title[data-step="dark"] p { opacity: 0; filter: blur(4px); transition-duration: 1.2s; }
-.ld-bar { position: absolute; left: 50%; width: clamp(150px, 11vw, 210px); transform: translateX(-50%); top: 7.4em; height: 1px;
+.ld-title[data-step="dark"] p { opacity: 0; transform: translate3d(0, -4px, 0); transition-duration: 1.2s; }
+/* the line: its fill and the cloud on its head move by the SAME transform transition, so they stay locked */
+.ld-bar { position: absolute; left: 50%; width: clamp(150px, 11vw, 210px); margin-left: calc(clamp(150px, 11vw, 210px) / -2); top: 7.4em; height: 1px;
   opacity: 0; transition: opacity 2.2s cubic-bezier(.42, 0, .25, 1); }
 .ld-title[data-step="bridge"] .ld-bar, .ld-title[data-step="waves"] .ld-bar { opacity: 1; }
 .ld-title[data-step="dark"] .ld-bar { opacity: 0; transition-duration: 1.2s; }
 .ld-bar::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, transparent, rgb(238 240 244 / .28) 12%, rgb(238 240 244 / .28) 88%, transparent); }
-.ld-bar-fill { position: absolute; inset: 0; background: linear-gradient(to right, rgb(238 240 244 / 0), rgb(246 247 250 / .9));
-  transform: scaleX(var(--fp, 0)); transform-origin: left center; transition: transform 1.2s cubic-bezier(.42, 0, .25, 1); }
+.ld-bar-fill, .ld-bar-head { position: absolute; inset: 0; will-change: transform; transition: transform .9s cubic-bezier(.33, 0, .2, 1); }
+.ld-bar-fill { background: linear-gradient(to right, rgb(238 240 244 / 0), rgb(246 247 250 / .95)); transform: scaleX(var(--fp, 0)); transform-origin: left center; }
+.ld-bar-head { transform: translate3d(calc(var(--fp, 0) * 100%), 0, 0); }
 .ld-bar-cloud {
-  position: absolute; top: -8px; left: calc(var(--fp, 0) * 100%); width: 32px; height: 17px; margin-left: -16px;
-  background: url('assets/cursor/frames/m0@2x.png') no-repeat -1.03px -13.4px / 41.3px 41.3px;
-  opacity: .9; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45));
-  transition: left 1.2s cubic-bezier(.42, 0, .25, 1);
-  animation: fm-bob 3.2s ease-in-out infinite alternate;
+  position: absolute; left: 0; top: -9px; width: 31px; height: 16.5px; margin-left: -15.5px;
+  background: url('assets/intro/cloud@2x.png') no-repeat 0 0 / 100% 100%;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5));
+  will-change: transform; animation: fm-bob 3.2s ease-in-out infinite alternate;
 }
-@keyframes fm-bob { from { transform: translate3d(0, -1px, 0); } to { transform: translate3d(0, 1.5px, 0); } }
+@keyframes fm-bob { from { transform: translate3d(0, -1px, 0); } to { transform: translate3d(0, 1.2px, 0); } }
 html[data-intro="film"] .ld-skip:not([hidden]) {
   display: block; position: absolute; left: 50%; transform: translateX(-50%); bottom: -6px;
   font: 450 13px/1.3 var(--f-sans); letter-spacing: .06em; color: #eef0f4; opacity: .55; padding: 6px 10px;
@@ -730,7 +724,7 @@ html[data-intro="film"] .ld-foot a, html[data-intro="film"] .ld-foot button { te
 /* reduced motion: crossfades only, nothing drifts */
 html.film-rm .fm-shot { transition: opacity 1s linear; }
 html.film-rm .fm-mist, html.film-rm .fm-grain, html.film-rm .fm-breath, html.film-rm .ld-bar-cloud { animation: none; }
-html.film-rm .ld-title p { filter: none; transform: none; }
+html.film-rm .ld-title p { transform: none; }
 
 /* Colour poster (quick intro, or behind a section opened during loading). When the drawing hands
    over to the poster mid-load (the visitor opened a section or closed the page), the pencil and

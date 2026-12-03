@@ -1,7 +1,7 @@
 # Jester Yang — portfolio
 
-A personal portfolio built as a set of living 3D scenes, with the portfolio laid over them: a coastal cove at
-home, and a world for each section (Experience above a sea of clouds at night, Notes in a moonlit meadow under an
+A personal portfolio built as a set of living 3D scenes, with the portfolio laid over them: a blue-hour shore
+under a road bridge at home ("This Way Home"; the earlier coastal cove is kept at `?cove=classic`), and a world for each section (Experience above a sea of clouds at night, Notes in a moonlit meadow under an
 oak, Contact on a windswept hill). Art is a wall of my paintings (as Bye Dreams).
 
 - Site: https://bye-dreams.github.io/byedreams/
@@ -18,6 +18,20 @@ with Python and Blender.
 The paintings, the résumé, the copy and the track `assets/audio/Cove.mp3` are my own. Everything else that is
 someone else's work is credited below and in full, file by file, in [`assets/CREDITS.md`](assets/CREDITS.md)
 (3D models, HDRIs, textures, photographs, star data, sound recordings, fonts and libraries, with their licences).
+
+### The home shore and the intro
+
+The intro's three pictures are my own paintings, blurred. The home shore is a Blender (Cycles) render composited
+live in layers. Built from:
+
+- 3D scans by **Quixel Megascans**, free on **Fab** (Epic Games) under the Fab Standard License: marram, wild,
+  tall, tufted, rough meadow and sea wheat grasses, cotton grass, reed grass, giant reed, lady / common / bracken
+  ferns, English ivy, Nordic coastal groundcover, clover, chamomile, white everlasting, and Nordic / Icelandic /
+  mossy / lichened beach boulders, rocks and rock formations. Only the rendered pictures are published, never the
+  scan files.
+- **Poly Haven** (CC0): the HDRI "Kloppenheim 07 (Pure Sky)", the models "Island Tree 02" and "Modular Chain-link
+  Fence", the textures concrete_wall_003, concrete_wall_008, forest_ground_04, brown_mud_02 and green_metal_rust.
+- **ambientCG** (CC0): Fence003 (the chain-link wire).
 
 ### Music
 

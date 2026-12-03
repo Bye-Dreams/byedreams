@@ -468,3 +468,20 @@ Built by `tools/cove_coast_textures.py` from Poly Haven 2k downloads (the downlo
 |---|---|---|---|---|
 | `assets/tex/cove_coast/` (diff; nor = normal RG + scanned roughness B) | dark_rock_02, https://polyhaven.com/a/dark_rock_02 | Amal Kumar (Poly Haven) | CC0 1.0 | the cove's primary rock: stratified, fractured sea-cliff scan, its AO and high-passed displacement cut into the cracks, luminance matched to the old set |
 | `assets/tex/cove_crust/` (diff) | lichen_rock, https://polyhaven.com/a/lichen_rock | Rico Cilliers (Poly Haven) | CC0 1.0 | the tide band's barnacle crust and the dry tops' lichen (rocks-material.js) |
+
+## "This Way Home" — the home shore and the intro film (2026-12-03; js/world/shore/, assets/shore/, assets/intro/)
+
+The intro film's pictures (`assets/intro/`, from `assets/intro/src/`) are the owner's own paintings (Bye Dreams),
+blurred by `tools/make_intro.py`; its loading cloud is the site's own cursor art. The shore (`assets/shore/*`,
+`assets/poster/shore/*`) is rendered by `tools/shore_blender.py` (Blender 5.3, Cycles) and split into layers by
+`tools/shore_layers.py`; only rendered images are published, none of the source files below.
+
+| source | author / distributor | licence | use |
+|---|---|---|---|
+| Quixel Megascans 3D plants (Fab): marram_grass, wild_grass (three), tall_grass (two), tufted_grass, rough_meadow_grass, sea_wheatgrass, cotton_grass, reed_grass, giant_reed, lady_fern, common_fern, bracken_fern, english_ivy (two), nordic_coastal_groundcover, clover_patches, chamomile, white_everlasting | Quixel / Epic Games, https://www.fab.com | Fab Standard License (free) | the grasses, ferns, flowers and ivy |
+| Quixel Megascans 3D rocks (Fab): nordic_beach_boulder, beach_boulder, icelandic_boulder, nordic_beach_rock (four), small_beach_rock, beach_rock_formation, nordic_beach_rock_formation, mossy_rocks, lichened_forest_boulder, mossy_forest_boulder | Quixel / Epic Games, https://www.fab.com | Fab Standard License (free) | the shore rocks and boulders |
+| Kloppenheim 07 (Pure Sky) HDRI, https://polyhaven.com/a/kloppenheim_07_puresky | Poly Haven | CC0 1.0 | the sky (graded to blue hour) and its light |
+| Island Tree 02, https://polyhaven.com/a/island_tree_02 | Poly Haven | CC0 1.0 | the tree beyond the near pier |
+| Modular Chain-link Fence, https://polyhaven.com/a/modular_chainlink_fence | Poly Haven | CC0 1.0 | the fence and its posts |
+| concrete_wall_003, concrete_wall_008, forest_ground_04, brown_mud_02, green_metal_rust (https://polyhaven.com/a/<name>) | Poly Haven | CC0 1.0 | the piers, the deck, the ground, the path's mud, the sign board |
+| Fence003, https://ambientcg.com/a/Fence003 | ambientCG | CC0 1.0 | the chain-link wire (with its opacity) |

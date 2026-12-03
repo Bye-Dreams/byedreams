@@ -17,7 +17,9 @@ export const site = {
   // js/world/painted/) or 'classic' (the v1–v10 limestone cove, kept whole as the backup). ?cove=classic |
   // ?cove=painted overrides it for one visit. No visible toggle. (index.html's boot script mirrors this
   // default as COVE_DEFAULT for the loading poster: keep the two the same.)
-  cove: 'classic',   // owner 2026-11-22: the original 3D cove is home again (?cove=painted|plate still work)
+  // owner 2026-12-03 ("This Way Home", docs/BRIEF_SHORE.md): the shore under the bridge is home; the classic 3D
+  // cove stays whole as the backup (?cove=classic, also ?cove=painted|plate)
+  cove: 'shore',
   links: {
     email: 'j683yang@uwaterloo.ca',
     github: 'https://github.com/Bye-Dreams',              // owner 2026-12-03

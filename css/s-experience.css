@@ -134,6 +134,8 @@
 }
 @keyframes xs-scint { 0% { opacity: .5; transform: scale(.74); } 45% { opacity: .9; transform: scale(1); } 100% { opacity: .62; transform: scale(.86); } }
 .sx--experience.is-still .xs-spikes { animation: none; opacity: .75; }
+/* the constellation's life (js/ui/sections/experience-life.js) twinkles them instead: irregular, never a pulse */
+.sx--experience.xs-live .xs-spikes, .sx--experience.xs-live-pe .xs-point::before { animation: none; }
 .xs-star:hover .xs-spikes, .xs-node.is-hot .xs-spikes { scale: 1.3; }
 .xs-node.is-open .xs-spikes { scale: 1.45; }
 .sx--experience.has-hot .xs-node:not(.is-hot) .xs-spikes { scale: .85; }
