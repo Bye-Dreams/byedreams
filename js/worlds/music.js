@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  The Music world — js/worlds/music.js (2026-12-03, owner's Music brief; contract: js/worlds/worlds.js header).
 //  A rooftop balcony in an East Asian town as golden hour turns to blue: laundry on the lines, a metal drying
-//  rack, terrazzo underfoot, potted plants along the parapet, an open concrete stair climbing the left wall to
-//  the roof, the town falling away to the mountains. A low table with a record player on it is the room's one
+//  rack, tiles underfoot, potted plants along the breeze-block parapet, an open concrete stair climbing the left wall
+//  to the roof, the town of old tiled houses and newer concrete blocks falling away to an open horizon. A low table with a record player on it is the room's one
 //  instrument: js/ui/sections/music.js draws the listening interface over this world and drives it through
 //  env.musicRoom (below).
 //
@@ -10,12 +10,13 @@
 //  models, textures and sky, CC0, credited in assets/CREDITS.md) in layers (assets/music/<view>/, tools/
 //  music_layers.py), composited live by ONE full-screen pass: the sky's clouds drifting, a few birds crossing,
 //  the laundry stirring in the shared wind (its flex: 0 on the line, 1 at the hem), dust catching the low sun,
-//  and the record turning while music plays. Listening, the view leans in to the turntable (a slow push and
-//  pan of the plate; no new render). Two viewpoints: 'main' (along the balcony) and 'stairs' (from the top of
+//  and the record turning while music plays. Listening, the room steps back behind the record: a slight lean
+//  toward the turntable, the place going soft (a defocus) and a little dimmer, so the record the interface lifts
+//  off the turntable (js/ui/sections/music.js) stands in front of it. Two viewpoints: 'main' (along the balcony) and 'stairs' (from the top of
 //  the stair, out over the town): cross-dissolved, the second loaded on first use.
 //
 //  env.musicRoom = {
-//    setListening(on)          the push in to the turntable (eased ~1.6 s), and back
+//    setListening(on)          the lean in and the room going soft behind the record (eased ~1.7 s), and back
 //    setPlaying(on)            the record spins up / runs down
 //    setView('main'|'stairs') → Promise (resolves when the new view has come in)
 //    view, listening (0..1), screenOf(id) → { x, y, hw, hh } CSS px ('turntable' | 'stairs'), null if not seen
@@ -27,7 +28,9 @@ import { WIND_FIELD_GLSL, setGustPulse } from '../lib/wind-field.js';
 const DIR = 'assets/music/';
 const FILES = { bg: 'bg.webp', fg: 'fg.webp', mask: 'mask.webp', sky: 'sky.webp' };
 const FRAME_AR = 16 / 9;
-const LISTEN = { zoom: 1.42, at: [0.33, 0.6], ms: 1700 };      // the push in: the record ends up here on screen
+// listening: a slight lean toward the record (zoom, and the record drawn this share of the way to the centre), the
+// place defocused (mip bias) and dimmed behind the interface's record
+const LISTEN = { zoom: 1.07, toward: 0.3, blur: 2.6, dim: 0.3, ms: 1700 };
 const VIEW_MS = 1500;
 const RPM = 33.333;
 const GUST = { k: 1.0, speed: 4.6, from: 6 };
@@ -43,7 +46,7 @@ uniform sampler2D uBg, uFg, uMask, uSky;
 uniform float uAsp;        // (window aspect) / (16:9)
 uniform float uOver;       // the plates' overscan
 uniform vec4 uPush;        // the push: centre (frame), target (fitted frame coords)
-uniform float uZoom, uTime, uMotion, uAlpha, uSpin, uHasRec, uListen;
+uniform float uZoom, uTime, uMotion, uAlpha, uSpin, uHasRec, uListen, uDefocus, uDim;
 uniform vec2 uPtr;         // the pointer's slow parallax (frame units)
 uniform vec4 uRec;         // the record: centre (frame), label radius (share of the record), 0
 uniform vec4 uRecA;        // the record's disc axes in the frame: ex (x, y), ey (x, y) (frame units, radius 1)
@@ -68,6 +71,16 @@ float fbm(vec2 p) {
 vec3 toLin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 vec3 toSrgb(vec3 c) { c = max(c, 0.0); return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 vec2 plate(vec2 f) { return 0.5 + (f - 0.5) / uOver; }
+// the plate, out of focus by b (a mip bias and four taps around it; sharp at 0)
+vec4 soft(sampler2D t, vec2 uv, float b) {
+  vec4 c = texture2D(t, uv, b);
+  if (b > 0.02) {
+    vec2 o = uPx * exp2(b) * 0.7;
+    c = (c * 2.0 + texture2D(t, uv + vec2(o.x, o.y * 0.6), b) + texture2D(t, uv + vec2(-o.x, o.y), b)
+        + texture2D(t, uv + vec2(o.x * 0.6, -o.y), b) + texture2D(t, uv - vec2(o.x, o.y * 0.6), b)) / 6.0;
+  }
+  return c;
+}
 
 // a bird far off: two wing strokes, a slow beat (p: frame point; c: the bird; s: its size; ph: the beat)
 float bird(vec2 p, vec2 c, float s, float ph) {
@@ -122,7 +135,7 @@ void main() {
   }
 
   // ---- the place (sky cut out), the record turning on it
-  vec4 bg = texture2D(uBg, uv);
+  vec4 bg = soft(uBg, uv, uDefocus);
   if (uHasRec > 0.5) {
     vec2 dd = f - uRec.xy;
     float det = uRecA.x * uRecA.w - uRecA.z * uRecA.y;
@@ -132,7 +145,7 @@ void main() {
       float a = -uSpin;
       vec2 dr = mat2(cos(a), sin(a), -sin(a), cos(a)) * d;
       vec2 fr = uRec.xy + uRecA.xy * dr.x + uRecA.zw * dr.y;
-      vec4 lab = texture2D(uBg, plate(fr));
+      vec4 lab = soft(uBg, plate(fr), uDefocus);
       bg = mix(bg, lab, 1.0 - smoothstep(uRec.z - 0.02, uRec.z + 0.03, r));
     }
   }
@@ -150,7 +163,7 @@ void main() {
     float fx = texture2D(uMask, uv - back).r;
     fuv = uv - back * pow(fx, 1.25);
   }
-  vec4 fg = texture2D(uFg, fuv);
+  vec4 fg = soft(uFg, fuv, uDefocus);
   col = mix(col, toLin(fg.rgb), fg.a);
 
   // ---- dust in the low light: a few motes drifting where the light is warm
@@ -170,6 +183,8 @@ void main() {
   // a soft falloff toward the frame's corners; warmer as the eye leans in to listen
   vec2 vq = (s - 0.5) * vec2(1.0, 1.1);
   col *= 1.0 - (0.22 + 0.1 * uListen) * smoothstep(0.32, 0.9, length(vq));
+  // listening: the room steps back (dimmer, a little toward the blue hour) behind the record in front
+  col = mix(col, col * vec3(0.8, 0.84, 0.98), uDim * 1.4) * (1.0 - uDim);
   vec3 o2 = toSrgb(col);
   o2 += (hash12(gl_FragCoord.xy + fract(T) * 61.0) - 0.5) / 255.0;
   gl_FragColor = vec4(o2, uAlpha);
@@ -217,7 +232,7 @@ function makePlate(THREE, set) {
     uBg: { value: tex.bg }, uFg: { value: tex.fg }, uMask: { value: tex.mask }, uSky: { value: tex.sky },
     uAsp: { value: 1 }, uOver: { value: meta.over || 1.12 },
     uPush: { value: new THREE.Vector4(0.5, 0.5, 0.5, 0.5) }, uZoom: { value: 1 },
-    uTime: { value: 0 }, uMotion: { value: 1 }, uAlpha: { value: 1 }, uSpin: { value: 0 }, uListen: { value: 0 },
+    uTime: { value: 0 }, uMotion: { value: 1 }, uAlpha: { value: 1 }, uSpin: { value: 0 }, uListen: { value: 0 }, uDefocus: { value: 0 }, uDim: { value: 0 },
     uHasRec: { value: rec ? 1 : 0 },
     uPtr: { value: new THREE.Vector2() },
     uRec: { value: new THREE.Vector4(0.5, 0.5, 0.36, 0) },
@@ -258,7 +273,7 @@ function pushFor(P, asp) {
   if (!rec) return null;
   const c = rec.c, Z = LISTEN.zoom, over = P.meta.over || 1.12;
   const fit = (sx, sy) => (asp > 1 ? [sx, 0.5 + (sy - 0.5) / asp] : [0.5 + (sx - 0.5) * asp, sy]);
-  let [tx, ty] = fit(LISTEN.at[0], LISTEN.at[1]);
+  let [tx, ty] = fit(c[0] + (0.5 - c[0]) * LISTEN.toward, c[1] + (0.5 - c[1]) * LISTEN.toward);
   const [x0, y0] = fit(0, 0), [x1, y1] = fit(1, 1);
   const lo = -(over - 1) / 2 + 0.004, hi = 1 + (over - 1) / 2 - 0.004;
   // visible frame x: c.x + (x0 - tx) / Z .. c.x + (x1 - tx) / Z must lie in [lo, hi]
@@ -297,6 +312,8 @@ function setUniforms(P, k, alpha, still) {
   U.uTime.value = S.t; U.uMotion.value = still ? 0 : 1; U.uAlpha.value = alpha;
   U.uListen.value = k;
   const e = ease(k);
+  U.uDefocus.value = LISTEN.blur * e;
+  U.uDim.value = LISTEN.dim * e;
   if (P.push) {
     const c = P.push.c, t = P.push.t;
     U.uPush.value.set(c[0], c[1], c[0] + (t[0] - c[0]) * e, c[1] + (t[1] - c[1]) * e);

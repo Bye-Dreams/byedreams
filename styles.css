@@ -209,6 +209,11 @@ html[data-immersive="1"] #site-header:not(.is-peek):not(:focus-within) { opacity
   text-shadow: var(--halo);
   transition: text-shadow 1.1s var(--ease);
 }
+/* (owner 2026-12-03: "make the Jester Yang smaller ... more stylistic") the name as a small spaced serif in capitals,
+   a quiet signature rather than a heading; desktop only (the phone page keeps its own, js/ui/listview.js) */
+@media (min-width: 761px) {
+  .site-name { font: 400 14px/1.2 var(--f-serif); letter-spacing: .3em; text-transform: uppercase; font-feature-settings: 'kern', 'liga'; margin-right: -.3em; padding-top: 3px; }
+}
 /* On the sketch (paper) the name is graphite, and the halo goes away. */
 html[data-intro="sketch"]:not([data-stage="live"]) #site-header { color: var(--sketch-ink); }
 html[data-intro="sketch"][data-phase="blue"]:not([data-stage="live"]) #site-header { color: #dde2ea; }

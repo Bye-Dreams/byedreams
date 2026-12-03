@@ -493,7 +493,8 @@ lights, breaking waves drawn live in `js/world/shore/shore-shader.js`) adds no o
 ## The Music room — the rooftop balcony (2026-12-03; js/worlds/music.js, js/ui/sections/music.js, assets/music/, assets/poster/music*)
 
 Rendered by `tools/music_blender.py` (Blender 5.3, Cycles) and split into layers by `tools/music_layers.py`; the
-buildings, the town, the stair, the laundry, the turntable and the mountains are modelled in that script. Only
+buildings (old tiled houses and newer concrete blocks), the town, the stair, the laundry and the turntable are modelled
+in that script (the mountains of the first version are gone: the town runs out to an open horizon). Only
 rendered images are published, none of the source files below. The records it plays are the site's own soundtrack
 (`assets/audio/`, `assets/private/audio/`, credited with the background music); Spotify plays through Spotify's own
 embed (https://developer.spotify.com/documentation/embeds), nothing of it is stored or copied.
@@ -502,4 +503,11 @@ embed (https://developer.spotify.com/documentation/embeds), nothing of it is sto
 |---|---|---|---|
 | Qwantani Sunset (Pure Sky) HDRI, https://polyhaven.com/a/qwantani_sunset_puresky | Poly Haven | CC0 1.0 | the sky and its light |
 | Chinese Tea Table, Chinese Stool, Potted Plant 01 / 02 / 04, Planter Box 01, Plastic Crate 01 / 02, Small LPG Tank, Wicker Basket 01, Plastic Broom, Plastic Bottle Gallon, Portable Cassette Player (https://polyhaven.com/a/<name>) | Poly Haven | CC0 1.0 | the table under the record player, the stool, the plants along the parapet, the things a lived-in roof has |
+| clay_roof_tiles_02, clay_roof_tiles_03, brick_wall_005, blue_plaster_weathered, concrete_wall_006, bitumen (https://polyhaven.com/a/<name>) (2026-12-03, second pass) | Poly Haven | CC0 1.0 | the old houses' tile roofs, brick and weathered plaster, the breeze-block parapets and screens, the flat roofs |
+| Island Tree 01 / 02 / 03, Tree Small 02, Jacaranda Tree (https://polyhaven.com/a/<name>) (2026-12-03, second pass) | Poly Haven | CC0 1.0 | the trees between the houses |
 | terrazzo_tiles, rectangular_facade_tiles, rectangular_facade_tiles_02, concrete_tile_facade, painted_concrete, white_plaster_rough_01, grey_plaster, worn_tile_floor, corrugated_iron, rusty_metal_03, rusty_painted_metal, terry_cloth, denim_fabric (https://polyhaven.com/a/<name>) | Poly Haven | CC0 1.0 | the floor, the parapet and the town's facades, the walls and the stair, the roofs and sheds, the rails, the laundry |
+
+The record's painted wisps and the listening interface's wash and progress stroke (`assets/music/brush/brushes.webp`,
+`wash.webp`, `stroke.webp`, built by `tools/music_brushes.py`) are cut from the owner's own painting
+`assets/art/bd-32.jpg` (Bye Dreams); the record labels are the owner's own paintings (`assets/art/*-thumb.jpg`). Not
+third-party: no licence needed.

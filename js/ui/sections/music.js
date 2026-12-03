@@ -1,36 +1,53 @@
 // ─────────────────────────────────────────────────────────────────────────────
-//  ui-content · sections/music.js — the Music room (2026-12-03, owner's Music brief). The world: js/worlds/music.js
-//  (a rooftop balcony at the turn of golden hour to blue; driven through env.musicRoom); the playback: js/audio/
-//  music-adapters.js; styles: css/s-music.css; words: content.music.
+//  ui-content · sections/music.js — the Music room (2026-12-03, owner's Music brief; the listening interface
+//  redrawn the same day from the owner's notes: "more fitting into the environment rather than a block on its
+//  own", "more in front with emphasis on vinyl", the swirly wisps, and the art direction's §4–§9). The world:
+//  js/worlds/music.js (a rooftop at the turn of golden hour to blue; driven through env.musicRoom); the playback:
+//  js/audio/music-adapters.js; the wisps: ./music-wisps.js; styles: css/s-music.css; words: content.music.
 //
 //  SCENE FIRST (router.js STATES music: ['listen', 'stairs']):
-//    #music          the balcony alone, two quiet prompts in it: "Put on a record" by the record player and "Up the
-//                    stairs" by the stair (each a real button over its object; hover or focus brings its hairline in)
-//    #music/listen   the view leans in to the record player (the world's push, ~1.7 s) and the listening panel comes
-//                    in at the right as it settles: the source (the site's own records | Spotify), what is playing,
-//                    the progress (seekable: click, drag, ← →), shuffle · previous · play / pause · next · repeat, the
-//                    volume, the list, and a few words about the song when content.music.notes has them. The first
-//                    open puts a record on (the click is the gesture browsers ask for). The record turns while
-//                    music plays, and keeps turning when the panel is closed; leaving the room fades it out.
-//    #music/stairs   the view from the top of the stair, out over the town to the mountains (a cross-dissolve);
-//                    "Back down" (or Esc / Back) returns.
-//  The ×, Esc, Back or the active nav link goes one level up (kit.up()). Space plays / pauses while listening.
-//  Spotify: the official embed (its own player: whole tracks when the visitor is signed in to Spotify in this browser,
-//  30-second previews otherwise); our play / pause and progress drive it; skipping and volume are its own.
-//  Fallbacks: no world (failed, WebGL lost): the same view over the balcony's still (assets/poster/music/main.jpg).
+//    #music          the rooftop alone, two quiet prompts in it: "Put on a record" by the record player and "Up the
+//                    stairs" by the stair (each a real button over its object, its words part of it; hover or focus
+//                    brings its hairline in)
+//    #music/listen   the room steps back (the world leans in a little, goes soft and dimmer) and the record is lifted
+//                    off the turntable into the front: a large vinyl, its label one of the owner's paintings, painted
+//                    wisps streaming off it as it turns. Beside it, on a wash of paint rather than a panel: the source
+//                    (Records · Spotify), what is playing, the progress (a painted stroke; seekable: click, drag,
+//                    ← →), shuffle · previous · play / pause · next · repeat, the volume, and the records, folded
+//                    away until asked for. The first open puts a record on (the click is the gesture browsers ask
+//                    for). The record keeps turning on the turntable when the player is closed; leaving the room
+//                    fades it out.
+//    #music/stairs   the view from the top of the stair, out over the town (a cross-dissolve); "Back down" (or Esc /
+//                    Back) returns.
+//  The ×, Esc, Back, a press on the room outside the record and its words, or the active nav link goes one level
+//  up (kit.up()). Space plays / pauses while listening.
+//  Spotify: the official embed (its own player); our play / pause and progress drive it; skipping and volume are its
+//  own.
+//  Playback and the record: on play the record spins up and the wisps gather; on pause it runs down and the wisps
+//  thin out and drift off; a new record turns a new label and shifts the paint's colours toward its painting.
+//  ?wisps=a|b|c|m picks the wisps' treatment (music-wisps.js; the art direction's studies; m, the default, layers them).
+//  Fallbacks: no world (failed, WebGL lost): the same over the rooftop's still (assets/poster/music/main.jpg);
+//  no WebGL for the wisps: the record turns without them; reduced motion: the record stands still, no wisps.
 // ─────────────────────────────────────────────────────────────────────────────
 import { h, s, reducedMotion } from './shared.js';
 import { createLocalAdapter, createSpotifyAdapter } from '../../audio/music-adapters.js';
+import { createWisps, paletteFrom } from './music-wisps.js';
 
 const STORE = 'music.room';
-const IN_DELAY = 900;              // the panel comes in as the push in settles (the world's push is ~1.7 s)
+const IN_DELAY = 260;              // the record leaves the turntable as the room begins to step back
+const LIFT_MS = 1250;
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { return {}; } };
 const save = (o) => { try { localStorage.setItem(STORE, JSON.stringify({ ...load(), ...o })); } catch { /* private mode */ } };
 const fmt = (t) => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+// the labels: the owner's landscapes, one per record (image only, as everywhere on the site)
+const LABELS = ['bd-a2', 'bd-11', 'bd-04', 'bd-a3', 'bd-13', 'bd-a4', 'bd-06', 'bd-a1', 'bd-09', 'bd-a5'];
+const labelOf = (i) => `assets/art/${LABELS[((i % LABELS.length) + LABELS.length) % LABELS.length]}-thumb.jpg`;
+const SPOTIFY_LABEL = 'assets/art/bd-a1-thumb.jpg';
+const OMEGA = (33.333 / 60) * Math.PI * 2;
 
 // small line icons (24-unit boxes, stroke = currentColor)
 const P = {
-  play: 'M8 5.5v13l10.5-6.5z',
+  play: 'M8.5 5.5v13l10-6.5z',
   pause: 'M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z',
   next: 'M6 6l9 6-9 6zM17 6v12',
   prev: 'M18 6l-9 6 9 6zM7 6v12',
@@ -40,6 +57,7 @@ const P = {
   mute: 'M4 9.5h3.5L12 6v12l-4.5-3.5H4zM16 9.5l5 5M21 9.5l-5 5',
   close: 'M6 6l12 12M18 6L6 18',
   ext: 'M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 01-1 1H6a1 1 0 01-1-1V8a1 1 0 011-1h4',
+  more: 'M7 10l5 5 5-5',
 };
 const ico = (name, fill) => s('svg', { viewBox: '0 0 24 24', width: 18, height: 18, 'aria-hidden': 'true', class: 'mu-ico' },
   s('path', { d: P[name], fill: fill ? 'currentColor' : 'none', stroke: fill ? 'none' : 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
@@ -52,8 +70,9 @@ export default function music(kit, param) {
   const pref = load();
   let source = pref.source === 'spotify' ? 'spotify' : 'local';
   let mode = null;                 // null | 'listen' | 'stairs'
-  let local = null, spotify = null, offState = null, raf = 0, panelTimer = 0, dragging = false, started = false;
+  let local = null, spotify = null, offState = null, raf = 0, stageTimer = 0, dragging = false, started = false;
   const still = () => reducedMotion();
+  const treatment = (() => { try { const w = new URLSearchParams(location.search).get('wisps'); return /^[abcm]$/.test(w || '') ? w : 'm'; } catch { return 'm'; } })();
 
   if (!room()) el.classList.add('mu-noworld');
   const poster = h('div', { class: 'mu-poster', 'aria-hidden': 'true' });
@@ -75,7 +94,7 @@ export default function music(kit, param) {
   function placeSpots() {
     const r = room();
     for (const [btn, id] of [[deckSpot, 'turntable'], [stairSpot, 'stairs']]) {
-      const q = r && r.screenOf(id);
+      const q = r && r.view === 'main' ? r.screenOf(id) : null;
       if (!q) { btn.hidden = !!r; if (!r) btn.style.cssText = ''; continue; }
       btn.hidden = false;
       btn.style.setProperty('--x', `${Math.round(q.x - q.hw)}px`);
@@ -96,20 +115,29 @@ export default function music(kit, param) {
       el.classList.remove('mu-hold'); placeSpots();
       // (back from the record: the focus returns to the prompt that opened it, once it can be seen)
       const ae = document.activeElement;
-      if (focusAfter && !mode && (!ae || ae === document.body || !ae.isConnected || panel.contains(ae))) focusAfter.focus({ preventScroll: true });
+      if (focusAfter && !mode && (!ae || ae === document.body || !ae.isConnected || stage.contains(ae))) focusAfter.focus({ preventScroll: true });
     }, still() ? 0 : ms);
   };
   hold(room() ? 4500 : 0);
   kit.on('world:arrived', (d) => { if (d && d.name === 'music' && !mode) hold(250); });
 
-  // ---------------------------------------------------------------- the listening panel
+  // ---------------------------------------------------------------- the record in front
+  const labelImg = h('img', { class: 'mu-label-img', alt: '', decoding: 'async', draggable: 'false' });
+  const spin = h('div', { class: 'mu-disc-spin' }, h('span', { class: 'mu-disc-grooves' }), h('span', { class: 'mu-disc-label' }, labelImg), h('span', { class: 'mu-disc-hole' }));
+  const disc = h('div', { class: 'mu-disc', 'aria-hidden': 'true' }, spin, h('span', { class: 'mu-disc-sheen' }));
+  const wispCv = h('canvas', { class: 'mu-wisps', 'aria-hidden': 'true' });
+  const record = h('div', { class: 'mu-record' }, disc, wispCv);
+  record.addEventListener('click', () => { const a = adapter(); if (a) a.toggle(); });
+
+  // ---------------------------------------------------------------- the words and the controls beside it
   const tabs = h('div', { class: 'mu-tabs', role: 'tablist', 'aria-label': 'Source' });
   const tabLocal = h('button', { type: 'button', role: 'tab', class: 'mu-tab', id: 'mu-tab-local', 'aria-controls': 'mu-pane-local' }, 'Records');
   const tabSpot = h('button', { type: 'button', role: 'tab', class: 'mu-tab', id: 'mu-tab-spotify', 'aria-controls': 'mu-pane-spotify' }, 'Spotify');
-  tabs.append(tabLocal, tabSpot);
+  tabs.append(tabLocal, h('span', { class: 'mu-tabs-dot', 'aria-hidden': 'true' }), tabSpot);
   const closeBtn = h('button', { type: 'button', class: 'mu-close', 'aria-label': 'Close the record player', title: 'Close' }, ico('close'));
   closeBtn.addEventListener('click', () => kit.up());
 
+  const kicker = h('p', { class: 'mu-kicker' }, 'On the turntable');
   const title = h('h2', { class: 'mu-title' }, '');
   const sub = h('p', { class: 'mu-sub' }, '');
   const noteEl = h('p', { class: 'mu-note' });
@@ -118,8 +146,8 @@ export default function music(kit, param) {
   const fill = h('span', { class: 'mu-bar-fill' });
   const knob = h('span', { class: 'mu-bar-knob' });
   const bar = h('div', { class: 'mu-bar', role: 'slider', tabindex: '0', 'aria-label': 'Seek', 'aria-valuemin': '0', 'aria-valuemax': '0', 'aria-valuenow': '0' },
-    h('span', { class: 'mu-bar-track' }, fill, knob));
-  const progress = h('div', { class: 'mu-progress' }, tNow, bar, tDur);
+    h('span', { class: 'mu-bar-track' }, fill), knob);
+  const progress = h('div', { class: 'mu-progress' }, bar, h('div', { class: 'mu-times' }, tNow, tDur));
 
   const btn = (name, label, cls = '') => h('button', { type: 'button', class: `mu-btn ${cls}`, 'aria-label': label, title: label }, ico(name, name === 'play' || name === 'pause' || name === 'next' || name === 'prev'));
   const bShuffle = btn('shuffle', 'Shuffle', 'mu-btn--toggle');
@@ -129,24 +157,86 @@ export default function music(kit, param) {
   const bRepeat = btn('repeat', 'Repeat', 'mu-btn--toggle');
   const repeatTag = h('span', { class: 'mu-repeat-one', 'aria-hidden': 'true' }, '1');
   bRepeat.append(repeatTag);
-  const controls = h('div', { class: 'mu-controls' }, bShuffle, bPrev, bPlay, bNext, bRepeat);
-
   const bMute = h('button', { type: 'button', class: 'mu-btn mu-btn--vol', 'aria-label': 'Mute' }, ico('vol'));
   const vol = h('input', { type: 'range', class: 'mu-vol', min: '0', max: '1', step: '0.01', value: String(pref.volume ?? 0.7), 'aria-label': 'Volume' });
-  const volRow = h('div', { class: 'mu-volrow' }, bMute, vol);
+  const controls = h('div', { class: 'mu-controls' }, bShuffle, bPrev, bPlay, bNext, bRepeat, h('span', { class: 'mu-volrow' }, bMute, vol));
 
   const list = h('ol', { class: 'mu-list', 'aria-label': 'Records' });
-  const paneLocal = h('div', { class: 'mu-pane', id: 'mu-pane-local', role: 'tabpanel', 'aria-labelledby': 'mu-tab-local' }, list);
+  const moreBtn = h('button', { type: 'button', class: 'mu-more', 'aria-expanded': 'false', 'aria-controls': 'mu-list' }, h('span', { class: 'mu-more-t' }, 'All records'), h('span', { class: 'mu-more-n' }, ''), ico('more'));
+  list.id = 'mu-list';
+  const listWrap = h('div', { class: 'mu-listwrap' }, list);
+  const paneLocal = h('div', { class: 'mu-pane', id: 'mu-pane-local', role: 'tabpanel', 'aria-labelledby': 'mu-tab-local' }, moreBtn, listWrap);
   const embed = h('div', { class: 'mu-embed' });
-  const spotStatus = h('p', { class: 'mu-fine' }, 'Spotify plays 30-second previews unless you are signed in to Spotify in this browser.');
+  const spotStatus = h('p', { class: 'mu-fine', hidden: '' });
   const openSpot = h('a', { class: 'mu-link', href: (words.spotify && words.spotify.url) || 'https://open.spotify.com', target: '_blank', rel: 'noopener' }, 'Open in Spotify', ico('ext'));
   const paneSpot = h('div', { class: 'mu-pane mu-pane--spotify', id: 'mu-pane-spotify', role: 'tabpanel', 'aria-labelledby': 'mu-tab-spotify' }, embed, h('div', { class: 'mu-spotfoot' }, openSpot), spotStatus);
+  moreBtn.addEventListener('click', () => {
+    const on = moreBtn.getAttribute('aria-expanded') !== 'true';
+    moreBtn.setAttribute('aria-expanded', String(on));
+    info.classList.toggle('is-open', on);
+    layout();
+  });
 
-  const now = h('div', { class: 'mu-now' }, h('p', { class: 'mu-kicker' }, 'Now playing'), title, sub, noteEl);
-  const panel = h('section', { class: 'mu-panel', 'aria-label': 'Record player', hidden: '' },
-    h('header', { class: 'mu-head' }, tabs, closeBtn), now, progress, controls, volRow, paneLocal, paneSpot);
-  el.append(panel);
-  kit.content(panel, { pad: 8 });
+  const wash = h('div', { class: 'mu-wash', 'aria-hidden': 'true' });
+  const info = h('div', { class: 'mu-info' },
+    h('div', { class: 'mu-head' }, tabs, closeBtn), kicker, title, sub, noteEl, progress, controls, paneLocal, paneSpot);
+  const stage = h('section', { class: 'mu-stage', 'aria-label': 'Record player', hidden: '' }, wash, record, info);
+  el.append(stage);
+  kit.content(record, { pad: 0 });
+  kit.content(info, { pad: 12 });
+
+  // ---------------------------------------------------------------- where everything sits
+  const geo = { cx: 0, cy: 0, d: 0 };
+  let wisps = null, wispsTried = false;
+  function layout() {
+    const W = innerWidth, H = innerHeight;
+    let d = Math.max(240, Math.min(H * 0.6, W * 0.37, 660));
+    const iw = Math.min(400, Math.max(290, W * 0.27));
+    // the record left of centre, its words to its right; narrow windows shrink the record first
+    let cx = Math.max(d / 2 + 40, W * 0.35);
+    const gap = Math.max(36, W * 0.035);
+    const over = cx + d / 2 + gap + iw + 40 - W;
+    if (over > 0) { const k = Math.min(over, d * 0.3); d -= k; cx = Math.max(d / 2 + 32, cx - (over - k)); }
+    const cy = Math.min(H - d / 2 - 28, Math.max(84 + d / 2, H * 0.54));
+    geo.cx = cx; geo.cy = cy; geo.d = d;
+    stage.style.setProperty('--cx', `${Math.round(cx)}px`);
+    stage.style.setProperty('--cy', `${Math.round(cy)}px`);
+    stage.style.setProperty('--d', `${Math.round(d)}px`);
+    stage.style.setProperty('--ix', `${Math.round(cx + d / 2 + gap)}px`);
+    stage.style.setProperty('--iw', `${Math.round(iw)}px`);
+    stage.style.setProperty('--iy', `${Math.round(Math.max(92, cy - d * 0.36))}px`);
+    if (wisps) wisps.resize(d * wisps.K);
+  }
+  kit.onLayout(() => { layout(); });
+  addEventListener('resize', layout);
+
+  // ---------------------------------------------------------------- the record turning, the wisps
+  const turn = { a: 0, w: 0, e: 0, playing: false, last: 0 };
+  function ensureWisps() {
+    if (wispsTried || still()) return;
+    wispsTried = true;
+    try { wisps = createWisps(wispCv, { treatment }); } catch (e) { console.warn('[music] wisps', e); wisps = null; }
+    if (!wisps) wispCv.remove();
+    layout();
+  }
+  // the label and the paint's colours follow the record
+  let labelSrc = '';
+  function setLabel(src) {
+    if (src === labelSrc) return;
+    labelSrc = src;
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = () => {
+      if (labelSrc !== src) return;
+      labelImg.classList.add('is-swap');
+      setTimeout(() => { labelImg.src = src; labelImg.classList.remove('is-swap'); }, still() ? 0 : 260);
+      const pal = paletteFrom(im);
+      if (wisps) wisps.setPalette(pal);
+      const css = (c) => c.map((v) => Math.round(v * 255)).join(', ');
+      stage.style.setProperty('--mu-p0', css(pal[0])); stage.style.setProperty('--mu-p1', css(pal[1])); stage.style.setProperty('--mu-p3', css(pal[3]));
+    };
+    im.src = src;
+  }
 
   // ---------------------------------------------------------------- the players
   const adapter = () => (source === 'spotify' ? spotify : local);
@@ -157,7 +247,7 @@ export default function music(kit, param) {
     }
     if (kind === 'spotify' && !spotify) {
       spotify = createSpotifyAdapter({ uri: (words.spotify && words.spotify.uri) || '' });
-      spotify.mount(embed).catch(() => { spotStatus.textContent = 'The Spotify player could not load here. '; spotStatus.append(openSpot.cloneNode(true)); });
+      spotify.mount(embed).catch(() => { spotStatus.hidden = false; spotStatus.textContent = 'The Spotify player could not load here. '; spotStatus.append(openSpot.cloneNode(true)); });
     }
     return kind === 'local' ? local : spotify;
   }
@@ -185,7 +275,9 @@ export default function music(kit, param) {
     }
     paneLocal.hidden = source !== 'local';
     paneSpot.hidden = source !== 'spotify';
-    panel.dataset.source = source;
+    stage.dataset.source = source;
+    if (source === 'spotify') setLabel(SPOTIFY_LABEL);
+    else if (local) setLabel(labelOf(local.state().index));
   }
   tabLocal.addEventListener('click', () => setSource('local', { user: true }));
   tabSpot.addEventListener('click', () => setSource('spotify', { user: true }));
@@ -201,12 +293,13 @@ export default function music(kit, param) {
     list.textContent = '';
     local.tracks.forEach((t, i) => {
       const b = h('button', { type: 'button', class: 'mu-item' },
-        h('span', { class: 'mu-item-n', 'aria-hidden': 'true' }, String(i + 1).padStart(2, '0')),
+        h('span', { class: 'mu-item-dot', 'aria-hidden': 'true', style: `background-image:url('${labelOf(i)}')` }),
         h('span', { class: 'mu-item-t' }, t.title),
-        h('span', { class: 'mu-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
+        h('span', { class: 'mu-item-n', 'aria-hidden': 'true' }, String(i + 1).padStart(2, '0')));
       b.addEventListener('click', () => { setSource('local', { user: true }); local.play(i); });
       list.append(h('li', null, b));
     });
+    moreBtn.querySelector('.mu-more-n').textContent = String(local.tracks.length);
   }
 
   let lastIndex = -1, lastPlaying = null;
@@ -229,8 +322,10 @@ export default function music(kit, param) {
       lastPlaying = st.playing;
       bPlay.replaceChildren(ico(st.playing ? 'pause' : 'play', true));
       bPlay.setAttribute('aria-label', st.playing ? 'Pause' : 'Play');
-      panel.classList.toggle('is-playing', !!st.playing);
+      stage.classList.toggle('is-playing', !!st.playing);
+      turn.playing = !!st.playing;
       const r = room(); if (r) r.setPlaying(!!st.playing);
+      kick();
     }
     for (const [b, cap] of [[bShuffle, caps.shuffle], [bRepeat, caps.repeat], [bPrev, caps.skip], [bNext, caps.skip], [bMute, caps.volume]]) {
       b.disabled = !cap;
@@ -252,6 +347,7 @@ export default function music(kit, param) {
         noteEl.textContent = n || ''; noteEl.hidden = !n;
         [...list.querySelectorAll('.mu-item')].forEach((b, i) => { b.classList.toggle('is-current', i === st.index); if (i === st.index) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
         save({ index: st.index });
+        setLabel(labelOf(st.index));
       }
       if (st.error === 'unavailable') sub.textContent = 'This record could not be played.';
       else if (st.error === 'blocked') sub.textContent = 'Press play to start.';
@@ -281,7 +377,7 @@ export default function music(kit, param) {
     const v = a.state().volume > 0.001 ? 0 : lastVol || 0.7;
     a.setVolume(v); vol.value = String(v); vol.style.setProperty('--v', `${v * 100}%`); save({ volume: v });
   });
-  // seeking: click or drag along the bar, or ← → / Home / End on it
+  // seeking: click or drag along the stroke, or ← → / Home / End on it
   const seekTo = (clientX) => {
     const a = adapter(); if (!a) return;
     const r = bar.getBoundingClientRect(), st = a.state();
@@ -316,19 +412,39 @@ export default function music(kit, param) {
     a.seek(Math.max(0, t));
   });
 
-  // ---------------------------------------------------------------- the states
-  function showPanel(on) {
-    clearTimeout(panelTimer);
+  // ---------------------------------------------------------------- the lift: off the turntable, into the front
+  /** the transform that puts the front record where the turntable's record is (lying flat, small) */
+  function fromTurntable() {
+    const r = room();
+    const q = r && r.view === 'main' ? r.screenOf('turntable') : null;
+    if (!q || !geo.d) return 'translate(0, 40px) scale(.9)';
+    const k = Math.max(0.05, (q.hw * 2.1) / geo.d);
+    return `translate(${Math.round(q.x - geo.cx)}px, ${Math.round(q.y - geo.cy)}px) scale(${k.toFixed(3)}) rotateX(62deg) rotateZ(-8deg)`;
+  }
+  function showStage(on) {
+    clearTimeout(stageTimer);
     if (on) {
-      panel.hidden = false;
-      panel.classList.remove('is-in');
-      void panel.offsetWidth;
-      panelTimer = setTimeout(() => { panel.classList.add('is-in'); }, still() || !room() ? 0 : IN_DELAY);
+      layout();
+      stage.hidden = false;
+      stage.classList.remove('is-in');
+      record.style.transition = 'none';
+      record.style.transform = still() ? 'none' : fromTurntable();
+      void stage.offsetWidth;
+      ensureWisps();
+      stageTimer = setTimeout(() => {
+        record.style.transition = '';
+        record.style.transform = 'none';
+        stage.classList.add('is-in');
+      }, still() || !room() ? 0 : IN_DELAY);
+      kick();
     } else {
-      panel.classList.remove('is-in');
-      panelTimer = setTimeout(() => { panel.hidden = true; }, still() ? 0 : 420);
+      stage.classList.remove('is-in');
+      record.style.transition = '';
+      record.style.transform = still() ? 'none' : fromTurntable();
+      stageTimer = setTimeout(() => { stage.hidden = true; }, still() ? 0 : LIFT_MS - 300);
     }
   }
+
   function apply(p) {
     const next = p === 'listen' || p === 'stairs' ? p : null;
     const r = room();
@@ -341,7 +457,7 @@ export default function music(kit, param) {
       else if (was === 'stairs' || (r.view && r.view !== 'main')) r.setView('main');
       r.setListening(mode === 'listen');
     }
-    showPanel(mode === 'listen');
+    showStage(mode === 'listen');
     kit.setCoverage(mode === 'listen' ? 0.32 : 0.04, { surface: 'scene' });
     if (mode === 'listen') {
       setSource(source);
@@ -351,25 +467,43 @@ export default function music(kit, param) {
         const a = ensure('local');
         if (Number.isInteger(pref.index) && pref.index < a.tracks.length) a.play(pref.index); else a.play(0);
       }
-      setTimeout(() => { if (mode === 'listen' && panel.classList.contains('is-in')) bPlay.focus({ preventScroll: true }); }, (still() ? 0 : IN_DELAY) + 80);
+      setTimeout(() => { if (mode === 'listen' && stage.classList.contains('is-in')) bPlay.focus({ preventScroll: true }); }, (still() ? 0 : IN_DELAY + 700));
     }
     if (!mode && was && r) hold(1500, was === 'listen' ? deckSpot : stairSpot);
     else if (!mode && was) (was === 'listen' ? deckSpot : stairSpot).focus({ preventScroll: true });
     placeSpots();
   }
 
-  // keep the progress moving smoothly between the adapter's ticks
-  const loop = () => {
-    raf = requestAnimationFrame(loop);
-    const a = adapter();
-    if (!a || dragging || panel.hidden) return;
-    const st = a.state();
-    if (st.playing && st.duration) {
-      const k = st.position / st.duration;
-      fill.style.transform = `scaleX(${k})`; knob.style.left = `${k * 100}%`;
+  // ---------------------------------------------------------------- the loop: the record, the wisps, the progress
+  const loop = (now) => {
+    raf = 0;
+    const dt = turn.last ? Math.min(0.1, (now - turn.last) / 1000) : 0;
+    turn.last = now;
+    const shown = !stage.hidden;
+    // spin up in ~1 s, run down over ~2.5 s; the paint gathers more slowly than the record turns
+    const target = turn.playing ? OMEGA : 0;
+    turn.w += (target - turn.w) * (1 - Math.exp(-dt / (turn.playing ? 0.42 : 0.85)));
+    if (Math.abs(turn.w) < 1e-3 && !turn.playing) turn.w = 0;
+    turn.a += turn.w * dt;
+    const eT = turn.playing && shown ? 1 : 0;
+    turn.e += (eT - turn.e) * (1 - Math.exp(-dt / (eT ? 1.6 : 1.1)));
+    if (turn.e < 1e-3 && !eT) turn.e = 0;
+    if (shown) {
+      if (!still()) spin.style.transform = `rotate(${(turn.a * 180 / Math.PI) % 360}deg)`;
+      if (wisps && !still()) wisps.frame(dt, turn.a, turn.e);
+      const a = adapter();
+      if (a && !dragging) {
+        const st = a.state();
+        if (st.playing && st.duration) {
+          const k = st.position / st.duration;
+          fill.style.transform = `scaleX(${k})`; knob.style.left = `${k * 100}%`;
+        }
+      }
     }
+    if (shown || turn.w > 0 || turn.e > 0) raf = requestAnimationFrame(loop);
+    else turn.last = 0;
   };
-  raf = requestAnimationFrame(loop);
+  function kick() { if (!raf) { turn.last = 0; raf = requestAnimationFrame(loop); } }
 
   paintTabs();
   apply(param);
@@ -392,8 +526,10 @@ export default function music(kit, param) {
       return false;
     },
     destroy() {
-      cancelAnimationFrame(raf); clearTimeout(panelTimer); clearTimeout(holdTimer);
+      cancelAnimationFrame(raf); raf = 0; clearTimeout(stageTimer); clearTimeout(holdTimer);
+      removeEventListener('resize', layout);
       if (offState) offState();
+      if (wisps) { wisps.dispose(); wisps = null; }
       const r = room(); if (r) { r.setPlaying(false); r.setListening(false); }
       // leaving the room: the record fades out
       for (const a of [local, spotify]) if (a) { Promise.resolve(a.stop && a.stop()).finally(() => a.dispose()); }

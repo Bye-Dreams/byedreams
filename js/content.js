@@ -431,7 +431,9 @@ export const contact = {
     // email app": FormSubmit (formsubmit.co, free, no account): the message is emailed to the address in the URL.
     // The very first message triggers one activation email to that address; after its link is clicked, every
     // message arrives directly. Swap for another service here if ever needed.)
-    endpoint: 'https://formsubmit.co/ajax/j683yang@uwaterloo.ca',
+    // (activated 2026-12-03: FormSubmit's random alias for the address, so the address itself is not in the page's
+    // form endpoint; messages still go to j683yang@uwaterloo.ca)
+    endpoint: 'https://formsubmit.co/ajax/4862ec6663fe878942ffecae6655776d',
     extra: { _template: 'table', _captcha: 'false' },   // fields the service wants with every message
     to: 'j683yang@uwaterloo.ca',
     subject: 'Message from {name}',          // {name} = what the visitor typed in Name
